@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BÀI 17: BIẾN VÀ LỆNH GÁN - PHIẾU HỌC TẬP & TRÒ CHƠI MẬT THƯ (Tin học 10)</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Google Fonts: Nunito, Quicksand & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Nunito', 'Quicksand', 'sans-serif'],
+                        display: ['Quicksand', 'Nunito', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cream: '#FFFDF8',
+                        mint: {
+                            50: '#F3FBF8',
+                            100: '#E6F7F2',
+                            200: '#C4ECE0',
+                            500: '#10B981',
+                            600: '#059669',
+                            700: '#047857',
+                        },
+                        sky: {
+                            50: '#F5FAFF',
+                            100: '#EBF5FF',
+                            200: '#CFE6FF',
+                            500: '#3B82F6',
+                            600: '#2563EB',
+                            700: '#1D4ED8',
+                        },
+                        peach: {
+                            50: '#FFF8F3',
+                            100: '#FFF0E6',
+                            200: '#FFD9C0',
+                            500: '#F97316',
+                            600: '#EA580C',
+                            700: '#C2410C',
+                        },
+                        ink: '#1E293B',
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 30px -5px rgba(30, 41, 59, 0.05), 0 4px 12px -4px rgba(30, 41, 59, 0.03)',
+                        'float': '0 12px 28px -4px rgba(59, 130, 246, 0.18)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FFFDF8;
+            color: #1E293B;
+            background-image: radial-gradient(#E2E8F0 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        @keyframes floatBot {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(1.5deg); }
+        }
+        .pybot-float { animation: floatBot 3.4s ease-in-out infinite; }
+
+        @keyframes blinkEye {
+            0%, 92%, 100% { transform: scaleY(1); }
+            96% { transform: scaleY(0.1); }
+        }
+        .pybot-eye {
+            transform-origin: center;
+            animation: blinkEye 4s infinite;
+        }
+
+        @keyframes flyValue {
+            0% { transform: translateY(-18px) scale(0.75); opacity: 0; }
+            65% { transform: translateY(3px) scale(1.06); opacity: 1; }
+            100% { transform: translateY(0px) scale(1); opacity: 1; }
+        }
+        .animate-fly-in {
+            animation: flyValue 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        #app-viewport {
+            transition: max-width 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.3s ease;
+        }
+        .mode-laptop { max-width: 1080px; }
+        .mode-tablet {
+            max-width: 768px;
+            border-left: 8px solid #CBD5E1;
+            border-right: 8px solid #CBD5E1;
+            border-radius: 28px;
+            background-color: #FFFDF8;
+        }
+        .mode-mobile-landscape {
+            max-width: 640px;
+            border-left: 12px solid #94A3B8;
+            border-right: 12px solid #94A3B8;
+            border-radius: 32px;
+            background-color: #FFFDF8;
+        }
+
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 3px 0 rgba(15, 23, 42, 0.12);
+        }
+        .btn-3d:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(15, 23, 42, 0.12);
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #FFFDF8; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    </style>
+</head>
+<body class="min-h-screen pb-36 selection:bg-mint-200 selection:text-ink">
+
+    <!-- ================= THANH ĐIỀU HƯỚNG TRÊN CÙNG ================= -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Nhãn môn học -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-2xl bg-mint-100 border border-mint-200 flex items-center justify-center text-mint-600 font-extrabold text-base">
+                    Py
+                </div>
+                <div>
+                    <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Tin học 10 • Kết nối tri thức</p>
+                    <h1 class="text-xs sm:text-sm font-extrabold text-ink leading-tight">Bài 17: Biến và lệnh gán</h1>
+                </div>
+            </div>
+
+            <!-- Thanh chuyển đổi chế độ hiển thị -->
+            <div class="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200" role="group">
+                <button type="button" onclick="setDeviceMode('laptop')" id="btn-mode-laptop"
+                    class="device-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all bg-white text-sky-600 shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M2 20h20"/></svg>
+                    <span>Laptop</span>
+                </button>
+                <button type="button" onclick="setDeviceMode('tablet')" id="btn-mode-tablet"
+                    class="device-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold text-slate-600 hover:text-ink transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="18" r="1"/></svg>
+                    <span>Tablet</span>
+                </button>
+                <button type="button" onclick="setDeviceMode('mobile')" id="btn-mode-mobile"
+                    class="device-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold text-slate-600 hover:text-ink transition-all">
+                    <svg class="w-4 h-4 rotate-90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="18" r="1"/></svg>
+                    <span>Điện thoại</span>
+                </button>
+            </div>
+
+            <!-- Trạng thái góc phải (Thay đổi theo Tab đang chọn) + Cài đặt -->
+            <div class="flex items-center gap-2">
+                <!-- Tiến độ Tab 1 -->
+                <div id="header-status-tab1" class="flex items-center gap-1.5 bg-mint-100 border border-mint-200 px-3 py-1.5 rounded-2xl">
+                    <span class="text-xs font-bold text-mint-700">📝 Tiến độ PHT 1:</span>
+                    <span id="pht1-progress-text" class="text-xs font-extrabold text-ink">0/4 câu</span>
+                </div>
+                <!-- Đồng hồ đếm ngược Tab 2 -->
+                <div id="header-status-tab2" class="hidden flex items-center gap-1.5 bg-sky-100 border border-sky-200 px-3 py-1.5 rounded-2xl transition-colors">
+                    <span class="text-xs font-bold text-sky-700">⏳ Mật thư:</span>
+                    <span id="timer-display" class="font-mono text-xs sm:text-sm font-extrabold text-ink">10:00</span>
+                </div>
+
+                <button type="button" id="btn-teacher-gear" onclick="toggleTeacherModal(true)" title="Cài đặt Google Sheets cho Giáo viên"
+                    class="w-9 h-9 rounded-2xl bg-sky-100 hover:bg-sky-200 border border-sky-200 text-sky-600 flex items-center justify-center transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= KHUNG NỘI DUNG CHÍNH ================= -->
+    <main id="app-viewport" class="mode-laptop mx-auto px-4 sm:px-6 pt-5 transition-all">
+
+        <!-- THANH CHUYỂN ĐỔI 2 TAB HOẠT ĐỘNG -->
+        <nav class="bg-white rounded-[22px] p-2 shadow-soft border-2 border-slate-200/80 mb-5 grid grid-cols-1 sm:grid-cols-2 gap-2" aria-label="Chọn hoạt động học tập">
+            <button type="button" id="tab-btn-1" onclick="switchActivityTab(1)"
+                class="btn-3d py-3 px-4 rounded-2xl flex items-center justify-center gap-2.5 text-sm sm:text-base font-extrabold transition-all bg-sky-500 text-white">
+                <span class="text-lg">📘</span>
+                <span>PHT 1: Biến và Lệnh gán</span>
+            </button>
+            <button type="button" id="tab-btn-2" onclick="switchActivityTab(2)"
+                class="btn-3d py-3 px-4 rounded-2xl flex items-center justify-center gap-2.5 text-sm sm:text-base font-extrabold transition-all bg-cream hover:bg-peach-50 text-ink border border-slate-200">
+                <span class="text-lg">🔐</span>
+                <span>PHT 2: Giải mã mật thư</span>
+            </button>
+        </nav>
+
+        <!-- KHỐI THÔNG TIN CHUNG ĐỒNG BỘ CHO CẢ 2 TAB -->
+        <section class="bg-white rounded-[20px] p-5 sm:p-6 shadow-soft border-2 border-sky-100 mb-6 relative overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-700">
+                    🪪 Thông tin Học sinh / Nhóm
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                <div class="sm:col-span-6">
+                    <label for="shared-name" class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+                        👤 Tên HS <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="shared-name" oninput="saveAllDrafts()"
+                        placeholder="Ví dụ: Trần Minh Quân"
+                        class="w-full px-4 py-2.5 rounded-[20px] bg-cream border-2 border-slate-200 focus:border-sky-500 focus:bg-white focus:outline-none text-sm font-bold text-ink transition-colors">
+                </div>
+                <div class="sm:col-span-3">
+                    <label for="shared-class" class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+                        🏫 Lớp <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="shared-class" oninput="saveAllDrafts()"
+                        placeholder="Nhập lớp của em..."
+                        class="w-full px-4 py-2.5 rounded-[20px] bg-cream border-2 border-slate-200 focus:border-sky-500 focus:bg-white focus:outline-none text-sm font-bold text-ink transition-colors">
+                </div>
+                <div class="sm:col-span-3">
+                    <label for="shared-group" class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+                        👥 Nhóm <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="shared-group" oninput="saveAllDrafts()"
+                        placeholder="VD: Nhóm 1"
+                        class="w-full px-4 py-2.5 rounded-[20px] bg-cream border-2 border-slate-200 focus:border-sky-500 focus:bg-white focus:outline-none text-sm font-bold text-ink transition-colors">
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             NỘI DUNG TAB 1: PHIẾU HỌC TẬP SỐ 1 - BÀI 17: BIẾN VÀ LỆNH GÁN
+             ========================================================================= -->
+        <div id="tab-panel-1">
+            <!-- Banner Tab 1 -->
+            <div class="bg-white rounded-[20px] p-5 sm:p-6 shadow-soft border-2 border-mint-200 mb-5 relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-mint-100/70 pointer-events-none"></div>
+                <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-600 text-xs font-extrabold tracking-wide">
+                    HOẠT ĐỘNG 1 • TÌM HIỂU KIẾN THỨC MỚI
+                </span>
+                <h2 class="font-display text-xl sm:text-2xl font-extrabold text-ink mt-2">
+                    BIẾN VÀ LỆNH GÁN
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                    Hãy tự suy nghĩ và nhập câu trả lời của em vào 4 câu hỏi bên dưới nhé!
+                </p>
+            </div>
+
+            <!-- Thanh công cụ chèn nhanh ký tự Python -->
+            <div class="sticky top-[58px] z-30 bg-sky-100/95 backdrop-blur-sm border-2 border-sky-200 rounded-[20px] px-4 py-2.5 mb-6 shadow-sm flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-sky-700">⌨️ Chèn nhanh ký tự Python vào ô đang gõ:</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onmousedown="insertSymbol(event, '<')" class="btn-3d font-mono px-3 py-1 rounded-xl bg-white hover:bg-mint-100 border border-sky-200 text-xs sm:text-sm font-bold text-ink">&lt;</button>
+                    <button type="button" onmousedown="insertSymbol(event, '>')" class="btn-3d font-mono px-3 py-1 rounded-xl bg-white hover:bg-mint-100 border border-sky-200 text-xs sm:text-sm font-bold text-ink">&gt;</button>
+                    <button type="button" onmousedown="insertSymbol(event, '=')" class="btn-3d font-mono px-3 py-1 rounded-xl bg-white hover:bg-mint-100 border border-sky-200 text-xs sm:text-sm font-bold text-ink">=</button>
+                    <button type="button" onmousedown="insertSymbol(event, '_')" class="btn-3d font-mono px-3 py-1 rounded-xl bg-white hover:bg-mint-100 border border-sky-200 text-xs sm:text-sm font-bold text-ink">_</button>
+                    <button type="button" onmousedown="insertSymbol(event, '&quot;')" class="btn-3d font-mono px-3 py-1 rounded-xl bg-white hover:bg-mint-100 border border-sky-200 text-xs sm:text-sm font-bold text-ink">"</button>
+                    <button type="button" onmousedown="insertSymbol(event, '+')" class="btn-3d font-mono px-3 py-1 rounded-xl bg-white hover:bg-mint-100 border border-sky-200 text-xs sm:text-sm font-bold text-ink">+</button>
+                </div>
+            </div>
+
+            <!-- CÂU 1 -->
+            <article class="bg-white rounded-[20px] p-5 sm:p-7 shadow-soft border-2 border-mint-100 mb-6">
+                <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                    <div class="flex items-start gap-3">
+                        <span class="w-10 h-10 rounded-2xl bg-mint-100 text-mint-600 font-extrabold text-lg flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <div>
+                            <h3 class="font-display text-lg sm:text-xl font-extrabold text-ink">
+                                Biến là gì? Viết cú pháp tổng quát của lệnh gán.
+                            </h3>
+                            <p class="text-xs font-bold text-slate-500 mt-0.5">Thang điểm: 2.0 điểm (Biến là gì: 1.0đ • Cú pháp tổng quát: 1.0đ)</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="pht1-badge-q1" class="hidden px-3 py-1 rounded-full text-xs font-extrabold"></span>
+                        <button type="button" onclick="toggleHint('pht1-hint-q1')"
+                            class="px-3 py-1.5 rounded-2xl bg-peach-100 hover:bg-peach-200 text-peach-600 text-xs font-extrabold transition-colors">
+                            💡 Gợi ý nhỏ
+                        </button>
+                    </div>
+                </div>
+
+                <div id="pht1-hint-q1" class="hidden mb-4 p-3.5 rounded-2xl bg-peach-50 border border-peach-200 text-xs sm:text-sm text-slate-700">
+                    <strong>Gợi ý tư duy:</strong> Trong bộ nhớ máy tính, <em>biến</em> giống như một chiếc hộp được đặt tên dùng để làm gì? Khi viết lệnh gán trong Python, dấu <code>=</code> nằm giữa hai thành phần nào?
+                </div>
+
+                <div class="space-y-4">
+                    <div class="bg-mint-50/60 p-4 rounded-[20px] border border-mint-200">
+                        <label for="ans-q1-def" class="block text-sm font-extrabold text-mint-600 mb-2">
+                            ✍️ Phần 1a. Em hãy nêu định nghĩa: Biến là gì?
+                        </label>
+                        <textarea id="ans-q1-def" rows="3" oninput="onPht1AnswerChange()"
+                            placeholder="Nhập câu trả lời của em về khái niệm biến trong lập trình..."
+                            class="pht1-input w-full p-3.5 rounded-2xl bg-white border-2 border-mint-200 focus:border-mint-500 focus:outline-none text-sm sm:text-base font-semibold text-ink leading-relaxed"></textarea>
+                    </div>
+
+                    <div class="bg-sky-50/60 p-4 rounded-[20px] border border-sky-200">
+                        <label for="ans-q1-syntax" class="block text-sm font-extrabold text-sky-600 mb-2">
+                            💻 Phần 1b. Viết cú pháp tổng quát của lệnh gán trong Python:
+                        </label>
+                        <input type="text" id="ans-q1-syntax" oninput="onPht1AnswerChange()"
+                            placeholder="Gõ cú pháp tổng quát vào đây (có thể dùng thanh chèn ký tự < > = ở trên)..."
+                            class="pht1-input font-mono w-full p-3.5 rounded-2xl bg-white border-2 border-sky-200 focus:border-sky-500 focus:outline-none text-sm sm:text-base font-bold text-sky-700">
+                    </div>
+                </div>
+
+                <div id="pht1-review-q1" class="hidden mt-5 pt-4 border-t-2 border-dashed border-slate-200 space-y-3"></div>
+            </article>
+
+            <!-- CÂU 2 -->
+            <article class="bg-white rounded-[20px] p-5 sm:p-7 shadow-soft border-2 border-sky-100 mb-6">
+                <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                    <div class="flex items-start gap-3">
+                        <span class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-600 font-extrabold text-lg flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <div>
+                            <h3 class="font-display text-lg sm:text-xl font-extrabold text-ink">
+                                Nêu 3 quy tắc đặt tên biến hợp lệ trong Python.
+                            </h3>
+                            <p class="text-xs font-bold text-slate-500 mt-0.5">Thang điểm: 3.0 điểm (3 quy tắc, mỗi ý đúng: 1.0đ)</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="pht1-badge-q2" class="hidden px-3 py-1 rounded-full text-xs font-extrabold"></span>
+                        <button type="button" onclick="toggleHint('pht1-hint-q2')"
+                            class="px-3 py-1.5 rounded-2xl bg-peach-100 hover:bg-peach-200 text-peach-600 text-xs font-extrabold transition-colors">
+                            💡 Gợi ý nhỏ
+                        </button>
+                    </div>
+                </div>
+
+                <div id="pht1-hint-q2" class="hidden mb-4 p-3.5 rounded-2xl bg-peach-50 border border-peach-200 text-xs sm:text-sm text-slate-700">
+                    <strong>Gợi ý tư duy:</strong> Hãy nhớ lại 3 quy tắc quan trọng khi đặt tên biến trong Python: (1) Các ký tự nào được phép dùng? (2) Ký tự đầu tiên có được là chữ số không? (3) Python xử lý chữ cái viết hoa và viết thường như thế nào?
+                </div>
+
+                <div class="bg-sky-50/50 p-4 sm:p-5 rounded-[20px] border border-sky-200 space-y-3">
+                    <div>
+                        <label for="ans-q2-r1" class="block text-xs font-extrabold uppercase tracking-wider text-sky-700 mb-1">📌 Quy tắc 1:</label>
+                        <input type="text" id="ans-q2-r1" oninput="onPht1AnswerChange()"
+                            placeholder="Nhập quy tắc thứ nhất về các ký tự được phép dùng..."
+                            class="pht1-input w-full px-4 py-2.5 rounded-2xl bg-white border-2 border-sky-200 focus:border-sky-500 focus:outline-none text-sm font-semibold text-ink">
+                    </div>
+                    <div>
+                        <label for="ans-q2-r2" class="block text-xs font-extrabold uppercase tracking-wider text-sky-700 mb-1">📌 Quy tắc 2:</label>
+                        <input type="text" id="ans-q2-r2" oninput="onPht1AnswerChange()"
+                            placeholder="Nhập quy tắc thứ hai về ký tự bắt đầu của tên biến..."
+                            class="pht1-input w-full px-4 py-2.5 rounded-2xl bg-white border-2 border-sky-200 focus:border-sky-500 focus:outline-none text-sm font-semibold text-ink">
+                    </div>
+                    <div>
+                        <label for="ans-q2-r3" class="block text-xs font-extrabold uppercase tracking-wider text-sky-700 mb-1">📌 Quy tắc 3:</label>
+                        <input type="text" id="ans-q2-r3" oninput="onPht1AnswerChange()"
+                            placeholder="Nhập quy tắc thứ ba về chữ hoa và chữ thường..."
+                            class="pht1-input w-full px-4 py-2.5 rounded-2xl bg-white border-2 border-sky-200 focus:border-sky-500 focus:outline-none text-sm font-semibold text-ink">
+                    </div>
+                </div>
+
+                <div id="pht1-review-q2" class="hidden mt-5 pt-4 border-t-2 border-dashed border-slate-200 space-y-3"></div>
+            </article>
+
+            <!-- CÂU 3 -->
+            <article class="bg-white rounded-[20px] p-5 sm:p-7 shadow-soft border-2 border-peach-100 mb-6">
+                <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                    <div class="flex items-start gap-3">
+                        <span class="w-10 h-10 rounded-2xl bg-peach-100 text-peach-600 font-extrabold text-lg flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <div>
+                            <h3 class="font-display text-lg sm:text-xl font-extrabold text-ink">
+                                Lệnh gán <code class="font-mono px-2 py-0.5 rounded-xl bg-peach-100 text-peach-600">x, y = 18, 5</code> có ý nghĩa gì?
+                            </h3>
+                            <p class="text-xs font-bold text-slate-500 mt-0.5">Thang điểm: 2.5 điểm</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="pht1-badge-q3" class="hidden px-3 py-1 rounded-full text-xs font-extrabold"></span>
+                        <button type="button" onclick="toggleHint('pht1-hint-q3')"
+                            class="px-3 py-1.5 rounded-2xl bg-peach-100 hover:bg-peach-200 text-peach-600 text-xs font-extrabold transition-colors">
+                            💡 Gợi ý nhỏ
+                        </button>
+                    </div>
+                </div>
+
+                <div id="pht1-hint-q3" class="hidden mb-4 p-3.5 rounded-2xl bg-peach-50 border border-peach-200 text-xs sm:text-sm text-slate-700">
+                    <strong>Gợi ý tư duy:</strong> Quan sát vị trí tương ứng ở vế trái dấu <code>=</code> và vế phải dấu <code>=</code>. Em cũng có thể bấm nút <em>“Chạy thử mô phỏng bộ nhớ”</em> bên cạnh để quan sát trực quan nhé!
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                    <div class="lg:col-span-7 bg-peach-50/50 p-4 rounded-[20px] border border-peach-200 flex flex-col justify-between">
+                        <div>
+                            <label for="ans-q3" class="block text-sm font-extrabold text-peach-600 mb-2">
+                                ✍️ Em hãy giải thích ý nghĩa của câu lệnh trên:
+                            </label>
+                            <textarea id="ans-q3" rows="4" oninput="onPht1AnswerChange()"
+                                placeholder="Viết câu trả lời của em về ý nghĩa của lệnh x, y = 18, 5..."
+                                class="pht1-input w-full p-3.5 rounded-2xl bg-white border-2 border-peach-200 focus:border-peach-500 focus:outline-none text-sm sm:text-base font-semibold text-ink leading-relaxed"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 bg-sky-50/80 p-4 rounded-[20px] border-2 border-sky-200 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-600">🧠 Ô nhớ RAM</span>
+                                <span class="text-[11px] font-mono bg-white px-2 py-0.5 rounded-lg border border-sky-200 text-slate-600">Python 3</span>
+                            </div>
+                            <div class="bg-slate-800 text-emerald-300 font-mono text-xs px-3 py-2 rounded-xl mb-3">
+                                &gt;&gt;&gt; x, y = 18, 5
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="bg-white rounded-2xl p-2.5 border-2 border-sky-200 text-center">
+                                    <span class="inline-block px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 font-mono text-xs font-extrabold mb-1.5">x</span>
+                                    <div id="mem-x" class="h-11 rounded-xl bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center font-mono text-xl font-extrabold text-slate-400">?</div>
+                                </div>
+                                <div class="bg-white rounded-2xl p-2.5 border-2 border-mint-200 text-center">
+                                    <span class="inline-block px-2 py-0.5 rounded-full bg-mint-100 text-mint-700 font-mono text-xs font-extrabold mb-1.5">y</span>
+                                    <div id="mem-y" class="h-11 rounded-xl bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center font-mono text-xl font-extrabold text-slate-400">?</div>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" onclick="runMemSimulation()"
+                            class="btn-3d mt-3 w-full py-2 px-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                            <span>▶️ Chạy thử mô phỏng bộ nhớ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="pht1-review-q3" class="hidden mt-5 pt-4 border-t-2 border-dashed border-slate-200 space-y-3"></div>
+            </article>
+
+            <!-- CÂU 4 -->
+            <article class="bg-white rounded-[20px] p-5 sm:p-7 shadow-soft border-2 border-mint-100 mb-8">
+                <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                    <div class="flex items-start gap-3">
+                        <span class="w-10 h-10 rounded-2xl bg-mint-100 text-mint-600 font-extrabold text-lg flex items-center justify-center shrink-0 mt-0.5">4</span>
+                        <div>
+                            <h3 class="font-display text-lg sm:text-xl font-extrabold text-ink leading-snug">
+                                Sau các câu lệnh sau:
+                            </h3>
+                            <pre class="font-mono text-sm sm:text-base font-bold bg-slate-800 text-emerald-300 px-3.5 py-2 rounded-xl my-2 inline-block leading-relaxed">x = 5
+y = "Tin học 10"</pre>
+                            <p class="font-display text-lg sm:text-xl font-extrabold text-ink leading-snug">
+                                Nếu thực hiện <code class="font-mono px-1.5 py-0.5 rounded-lg bg-peach-100 text-peach-600">z = x + y</code> thì điều gì xảy ra? Vì sao?
+                            </p>
+                            <p class="text-xs font-bold text-slate-500 mt-1">Thang điểm: 2.5 điểm (Điều gì xảy ra: 1.25đ • Giải thích vì sao: 1.25đ)</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="pht1-badge-q4" class="hidden px-3 py-1 rounded-full text-xs font-extrabold"></span>
+                        <button type="button" onclick="toggleHint('pht1-hint-q4')"
+                            class="px-3 py-1.5 rounded-2xl bg-peach-100 hover:bg-peach-200 text-peach-600 text-xs font-extrabold transition-colors">
+                            💡 Gợi ý nhỏ
+                        </button>
+                    </div>
+                </div>
+
+                <div id="pht1-hint-q4" class="hidden mb-4 p-3.5 rounded-2xl bg-peach-50 border border-peach-200 text-xs sm:text-sm text-slate-700">
+                    <strong>Gợi ý tư duy:</strong> Hãy kiểm tra kiểu dữ liệu của biến <code>x</code> (số) và biến <code>y</code> (nằm trong dấu ngoặc kép <code>"..."</code>). Trong Python, phép toán <code>+</code> có thực hiện được giữa hai kiểu dữ liệu này không?
+                </div>
+
+                <div class="space-y-4">
+                    <div class="bg-peach-50/60 p-4 rounded-[20px] border border-peach-200">
+                        <label for="ans-q4-what" class="block text-sm font-extrabold text-peach-600 mb-2">
+                            ⚡ Phần 4a. Điều gì xảy ra khi chạy lệnh <code class="font-mono">z = x + y</code>?
+                        </label>
+                        <textarea id="ans-q4-what" rows="2" oninput="onPht1AnswerChange()"
+                            placeholder="Nhập kết quả hoặc hiện tượng xảy ra khi Python thực hiện lệnh trên..."
+                            class="pht1-input w-full p-3.5 rounded-2xl bg-white border-2 border-peach-200 focus:border-peach-500 focus:outline-none text-sm sm:text-base font-semibold text-ink"></textarea>
+                    </div>
+
+                    <div class="bg-mint-50/60 p-4 rounded-[20px] border border-mint-200">
+                        <label for="ans-q4-why" class="block text-sm font-extrabold text-mint-600 mb-2">
+                            🔍 Phần 4b. Giải thích vì sao lại xảy ra như vậy?
+                        </label>
+                        <textarea id="ans-q4-why" rows="3" oninput="onPht1AnswerChange()"
+                            placeholder="Giải thích nguyên nhân liên quan đến kiểu dữ liệu của biến x và biến y..."
+                            class="pht1-input w-full p-3.5 rounded-2xl bg-white border-2 border-mint-200 focus:border-mint-500 focus:outline-none text-sm sm:text-base font-semibold text-ink leading-relaxed"></textarea>
+                    </div>
+                </div>
+
+                <div id="pht1-review-q4" class="hidden mt-5 pt-4 border-t-2 border-dashed border-slate-200 space-y-3"></div>
+            </article>
+
+            <!-- NỘP BÀI TAB 1 -->
+            <section class="bg-white rounded-[20px] p-6 shadow-soft border-2 border-sky-200">
+                <div class="flex flex-wrap items-center justify-center gap-3.5">
+                    <button type="button" onclick="submitPht1()"
+                        class="btn-3d px-7 py-3.5 rounded-[20px] bg-mint-500 hover:bg-mint-600 text-white font-extrabold text-base sm:text-lg flex items-center gap-2.5">
+                        <span>🚀 Nộp Phiếu Học Tập 1 &amp; Xem Nhận Xét</span>
+                    </button>
+                    <button type="button" onclick="resetPht1()"
+                        class="btn-3d px-5 py-3.5 rounded-[20px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm sm:text-base flex items-center gap-2">
+                        <span>🔄 Làm lại PHT 1</span>
+                    </button>
+                </div>
+
+                <div id="pht1-summary-section" class="hidden mt-6 pt-6 border-t-2 border-dashed border-slate-200">
+                    <div class="bg-gradient-to-r from-mint-100 via-sky-100 to-peach-100 rounded-[20px] p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-5">
+                        <div class="space-y-1.5 text-center md:text-left">
+                            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                                <span class="px-3 py-0.5 rounded-full bg-white text-sky-600 text-xs font-extrabold">KẾT QUẢ PHIẾU HỌC TẬP SỐ 1</span>
+                                <span id="pht1-gsheet-badge" class="px-3 py-0.5 rounded-full bg-white text-slate-600 text-xs font-bold"></span>
+                            </div>
+                            <h4 id="pht1-summary-student" class="font-display text-lg sm:text-xl font-extrabold text-ink"></h4>
+                            <p id="pht1-summary-comment" class="text-sm font-semibold text-slate-700 leading-relaxed"></p>
+                        </div>
+
+                        <div class="shrink-0 bg-white px-7 py-4 rounded-[20px] border-2 border-mint-300 text-center shadow-sm">
+                            <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-400">Điểm tham khảo</span>
+                            <div class="mt-0.5">
+                                <span id="pht1-summary-score" class="text-4xl font-extrabold text-mint-600">0.0</span>
+                                <span class="text-base font-extrabold text-slate-400">/ 10</span>
+                            </div>
+                            <p id="pht1-summary-breakdown" class="mt-1.5 text-[11px] font-bold text-slate-500"></p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                        <button type="button" onclick="switchActivityTab(2)"
+                            class="btn-3d px-5 py-2.5 rounded-2xl bg-peach-500 hover:bg-peach-600 text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+                            <span>🔐 Chuyển sang PHT 2: Giải mã mật thư ➔</span>
+                        </button>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button type="button" onclick="downloadPht1Image()"
+                                class="btn-3d px-4 py-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-700 font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+                                <span>🖼️ Tải Ảnh (.png)</span>
+                            </button>
+                            <button type="button" onclick="downloadPht1Pdf()"
+                                class="btn-3d px-4 py-2.5 rounded-2xl bg-peach-100 hover:bg-peach-200 text-peach-700 font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+                                <span>📑 Tải PDF (.pdf)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- =========================================================================
+             NỘI DUNG TAB 2: TRÒ CHƠI GIẢI MÃ MẬT THƯ PYTHON (6 NHÓM)
+             ========================================================================= -->
+        <div id="tab-panel-2" class="hidden">
+            <!-- Banner & Chọn Gói Mật Thư cho 6 Nhóm -->
+            <section class="bg-white rounded-[20px] p-5 sm:p-7 shadow-soft border-2 border-peach-200 mb-6 relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-peach-100/70 pointer-events-none"></div>
+                <div class="border-b border-slate-100 pb-4 mb-5">
+                    <span class="px-3 py-1 rounded-full bg-peach-100 text-peach-600 text-xs font-extrabold tracking-wide">
+                        HOẠT ĐỘNG 2 • ĐẶC VỤ GIẢI MÃ PYTHON (6 NHÓM)
+                    </span>
+                    <h2 class="font-display text-xl sm:text-2xl font-extrabold text-ink mt-2">
+                        TRÒ CHƠI GIẢI MÃ MẬT THƯ
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                        Mỗi nhóm chọn đúng <strong>Gói mật thư</strong> được giáo viên phân công, tính giá trị từng biểu thức Python, quy đổi ra chữ cái và ghép thành thông điệp bí mật!
+                    </p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+                        📦 Bước 1: Chọn Gói Mật Thư của nhóm em (1 trong 6 gói):
+                    </label>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5" id="pack-selector">
+                        <!-- Render bằng JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bảng Quy Đổi Mật Mã A-Z & Nhắc Nhở Toán Tử Python -->
+            <section class="bg-white rounded-[20px] p-4 sm:p-5 shadow-soft border-2 border-sky-200 mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h3 class="font-display text-sm sm:text-base font-extrabold text-sky-700 flex items-center gap-2">
+                        <span>🔑 BẢNG QUY ĐỔI MẬT MÃ (SỐ THỨ TỰ ➔ CHỮ CÁI IN HOA)</span>
+                    </h3>
+                    <button type="button" onclick="toggleCheatSheet()"
+                        class="px-3 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-700 text-xs font-extrabold transition-colors">
+                        📘 Nhắc nhanh phép toán Python
+                    </button>
+                </div>
+
+                <div id="alphabet-grid" class="grid grid-cols-7 sm:grid-cols-13 gap-1.5 text-center"></div>
+
+                <div id="python-cheatsheet" class="hidden mt-3 pt-3 border-t border-dashed border-sky-200 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-xs">
+                    <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-100">
+                        <code class="font-mono font-extrabold text-sky-700">//</code> : Chia lấy phần nguyên (VD: <code class="font-mono">10 // 3 = 3</code>)
+                    </div>
+                    <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-100">
+                        <code class="font-mono font-extrabold text-sky-700">%</code> : Chia lấy phần dư (VD: <code class="font-mono">15 % 4 = 3</code>)
+                    </div>
+                    <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-100">
+                        <code class="font-mono font-extrabold text-sky-700">**</code> : Phép lũy thừa (VD: <code class="font-mono">2 ** 3 = 8</code>)
+                    </div>
+                    <div class="bg-mint-50 p-2.5 rounded-xl border border-mint-100">
+                        <code class="font-mono font-extrabold text-mint-700">+</code> (với xâu): Nối xâu ký tự (VD: <code class="font-mono">"A" + "B" ➔ "AB"</code>)
+                    </div>
+                    <div class="bg-mint-50 p-2.5 rounded-xl border border-mint-100">
+                        <code class="font-mono font-extrabold text-mint-700">*</code> (với xâu): Lặp xâu (<code class="font-mono">"x"*0 ➔ ""</code> xâu rỗng)
+                    </div>
+                    <div class="bg-peach-50 p-2.5 rounded-xl border border-peach-100">
+                        <strong>Thứ tự ưu tiên:</strong> Ngoặc <code class="font-mono">()</code> ➔ <code class="font-mono">**</code> ➔ <code class="font-mono">* / // %</code> ➔ <code class="font-mono">+ -</code>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PHẦN 1 MẬT THƯ: BIỂU THỨC SỐ -->
+            <article class="bg-white rounded-[20px] p-5 sm:p-7 shadow-soft border-2 border-mint-200 mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-2xl bg-mint-100 text-mint-600 font-extrabold text-lg flex items-center justify-center shrink-0">1</span>
+                        <div>
+                            <h3 id="pack-title-p1" class="font-display text-lg sm:text-xl font-extrabold text-ink">
+                                Phần 1: Giải mã chữ cái (Biểu thức số)
+                            </h3>
+                            <p class="text-xs font-bold text-slate-500">
+                                Tính giá trị số của biểu thức Python rồi tra Bảng quy đổi ở trên để điền <strong>Chữ cái in hoa</strong> tương ứng.
+                            </p>
+                        </div>
+                    </div>
+                    <span id="badge-p1" class="hidden px-3 py-1 rounded-full text-xs font-extrabold"></span>
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border border-mint-200">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-mint-100/80 text-mint-700 text-xs font-extrabold uppercase">
+                                <th class="py-2.5 px-3 w-14 text-center">Mã</th>
+                                <th class="py-2.5 px-3">Biểu thức số trong Python</th>
+                                <th class="py-2.5 px-3 w-28 sm:w-32 text-center">Giá trị số</th>
+                                <th class="py-2.5 px-3 w-28 sm:w-32 text-center">Chữ cái (A–Z)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="num-expressions-body" class="divide-y divide-mint-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </article>
+
+            <!-- PHẦN 2 MẬT THƯ: BIỂU THỨC XÂU -->
+            <article class="bg-white rounded-[20px] p-5 sm:p-7 shadow-soft border-2 border-sky-200 mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-600 font-extrabold text-lg flex items-center justify-center shrink-0">2</span>
+                        <div>
+                            <h3 class="font-display text-lg sm:text-xl font-extrabold text-ink">
+                                Phần 2: Giải mã thông điệp phụ (Biểu thức xâu)
+                            </h3>
+                            <p class="text-xs font-bold text-slate-500">
+                                Viết kết quả xâu ký tự (<strong>không cần gõ dấu ngoặc kép</strong>, chú ý giữ đúng dấu cách nếu có).
+                            </p>
+                        </div>
+                    </div>
+                    <span id="badge-p2" class="hidden px-3 py-1 rounded-full text-xs font-extrabold"></span>
+                </div>
+
+                <div id="str-expressions-container" class="space-y-3"></div>
+            </article>
+
+            <!-- PHẦN 3 MẬT THƯ: GHÉP MẢNH -->
+            <article class="bg-white rounded-[20px] p-5 sm:p-7 shadow-soft border-2 border-peach-200 mb-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-2xl bg-peach-100 text-peach-600 font-extrabold text-lg flex items-center justify-center shrink-0">3</span>
+                        <div>
+                            <h3 class="font-display text-lg sm:text-xl font-extrabold text-ink">
+                                Phần 3: Ghép mảnh &amp; Giải mã thông điệp bí mật
+                            </h3>
+                            <p class="text-xs font-bold text-slate-500">
+                                Ghép các chữ cái ở Phần 1 và cụm từ ở Phần 2 theo đúng thứ tự để tìm ra thông điệp của nhóm!
+                            </p>
+                        </div>
+                    </div>
+                    <span id="badge-p3" class="hidden px-3 py-1 rounded-full text-xs font-extrabold"></span>
+                </div>
+
+                <div class="bg-slate-800 text-emerald-300 font-mono text-xs sm:text-sm p-4 rounded-2xl mb-4 overflow-x-auto">
+                    <span class="text-slate-400 select-none"># Công thức ghép mật thư:</span><br>
+                    <strong id="merge-formula-display" class="text-amber-300"></strong>
+                </div>
+
+                <div class="bg-peach-50/70 p-3.5 rounded-2xl border border-peach-200 mb-4">
+                    <span class="block text-[11px] font-extrabold uppercase tracking-wider text-peach-700 mb-1.5">
+                        🧩 Các mảnh nhóm em đang giải được:
+                    </span>
+                    <div id="live-pieces-preview" class="flex flex-wrap items-center gap-1.5 font-mono text-xs sm:text-sm font-extrabold"></div>
+                </div>
+
+                <div>
+                    <label for="final-secret-message" class="block text-sm font-extrabold text-peach-700 mb-2">
+                        🏆 Nhập THÔNG ĐIỆP BÍ MẬT hoàn chỉnh của nhóm em (Chữ in hoa không dấu):
+                    </label>
+                    <input type="text" id="final-secret-message" oninput="onPieceInput()"
+                        placeholder="THÔNG ĐIỆP"
+                        class="font-mono uppercase w-full px-4 py-3.5 rounded-2xl bg-cream border-2 border-peach-300 focus:border-peach-500 focus:bg-white focus:outline-none text-base sm:text-lg font-extrabold text-ink tracking-wider">
+                </div>
+
+                <div id="review-final" class="hidden mt-5 pt-4 border-t-2 border-dashed border-slate-200"></div>
+            </article>
+
+            <!-- NỘP MẬT THƯ TAB 2 -->
+            <section class="bg-white rounded-[20px] p-6 shadow-soft border-2 border-sky-200">
+                <div class="flex flex-wrap items-center justify-center gap-3.5">
+                    <button type="button" onclick="submitCipherWorksheet()" id="btn-submit"
+                        class="btn-3d px-7 py-3.5 rounded-[20px] bg-mint-500 hover:bg-mint-600 text-white font-extrabold text-base sm:text-lg flex items-center gap-2.5">
+                        <span>🚀 Nộp Mật Thư &amp; Chấm Điểm</span>
+                    </button>
+                    <button type="button" onclick="resetCurrentPack()"
+                        class="btn-3d px-5 py-3.5 rounded-[20px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm sm:text-base flex items-center gap-2">
+                        <span>🔄 Làm lại gói này</span>
+                    </button>
+                </div>
+
+                <div id="summary-section" class="hidden mt-6 pt-6 border-t-2 border-dashed border-slate-200">
+                    <div class="bg-gradient-to-r from-mint-100 via-sky-100 to-peach-100 rounded-[20px] p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-5">
+                        <div class="space-y-1.5 text-center md:text-left">
+                            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                                <span class="px-3 py-0.5 rounded-full bg-white text-peach-600 text-xs font-extrabold">KẾT QUẢ GIẢI MÃ MẬT THƯ</span>
+                                <span id="gsheet-send-badge" class="px-3 py-0.5 rounded-full bg-white text-slate-600 text-xs font-bold"></span>
+                            </div>
+                            <h4 id="summary-group" class="font-display text-lg sm:text-xl font-extrabold text-ink"></h4>
+                            <p id="summary-comment" class="text-sm font-semibold text-slate-700 leading-relaxed"></p>
+                        </div>
+
+                        <div class="shrink-0 bg-white px-7 py-4 rounded-[20px] border-2 border-mint-300 text-center shadow-sm">
+                            <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-400">Điểm nhóm đạt được</span>
+                            <div class="mt-0.5">
+                                <span id="summary-score" class="text-4xl font-extrabold text-mint-600">0.0</span>
+                                <span class="text-base font-extrabold text-slate-400">/ 10</span>
+                            </div>
+                            <p id="summary-breakdown" class="mt-1.5 text-[11px] font-bold text-slate-500"></p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex flex-wrap items-center justify-center sm:justify-end gap-3">
+                        <button type="button" onclick="downloadCipherImage()"
+                            class="btn-3d px-4 py-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-700 font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+                            <span>🖼️ Tải phiếu mật thư dạng Ảnh (.png)</span>
+                        </button>
+                        <button type="button" onclick="downloadCipherPdf()"
+                            class="btn-3d px-4 py-2.5 rounded-2xl bg-peach-100 hover:bg-peach-200 text-peach-700 font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+                            <span>📑 Tải / In phiếu dạng PDF (.pdf)</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- ================= TRỢ LÝ PY GÓC DƯỚI PHẢI ================= -->
+    <aside id="pybot-widget" class="fixed bottom-4 right-4 z-40 flex items-end gap-2.5 max-w-[92vw] sm:max-w-md pointer-events-none">
+        <div id="pybot-bubble" class="pointer-events-auto bg-white rounded-[20px] p-3.5 shadow-float border-2 border-sky-200 relative transition-all">
+            <div class="flex items-center justify-between gap-3 mb-1">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-mint-600">
+                    <span class="w-2 h-2 rounded-full bg-mint-500 animate-ping"></span>
+                    Trợ lý Py
+                </span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="pybotNextTip()" class="text-[11px] font-extrabold text-sky-600 hover:underline">Mẹo nhỏ</button>
+                    <button type="button" onclick="togglePybotBubble()" class="text-slate-400 hover:text-ink text-xs font-extrabold" title="Thu gọn">✕</button>
+                </div>
+            </div>
+            <p id="pybot-text" class="text-xs sm:text-sm font-semibold text-ink leading-snug">
+                Chào bạn! Mình là <strong>Py</strong> 🤖. Phiếu hôm nay gồm <strong>2 hoạt động</strong>: hoàn thành xong <em>PHT 1: Biến và Lệnh gán</em> thì chuyển sang <em>PHT 2: Giải mã mật thư</em> nhé!
+            </p>
+        </div>
+
+        <button type="button" onclick="togglePybotBubble()" title="Bấm vào Py để mở/đóng lời thoại"
+            class="pointer-events-auto shrink-0 pybot-float focus:outline-none">
+            <svg width="76" height="76" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <radialGradient id="headWhite3D" cx="35%" cy="28%" r="72%">
+                        <stop offset="0%" stop-color="#FFFFFF"/>
+                        <stop offset="68%" stop-color="#F0F7FF"/>
+                        <stop offset="100%" stop-color="#CFE6FF"/>
+                    </radialGradient>
+                    <radialGradient id="bodyMint3D" cx="35%" cy="25%" r="75%">
+                        <stop offset="0%" stop-color="#A7F3D0"/>
+                        <stop offset="65%" stop-color="#34D399"/>
+                        <stop offset="100%" stop-color="#059669"/>
+                    </radialGradient>
+                    <linearGradient id="screenDark" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#1E293B"/>
+                        <stop offset="100%" stop-color="#334155"/>
+                    </linearGradient>
+                    <radialGradient id="orbPastel" cx="35%" cy="35%" r="65%">
+                        <stop offset="0%" stop-color="#FEF08A"/>
+                        <stop offset="65%" stop-color="#38BDF8"/>
+                        <stop offset="100%" stop-color="#2563EB"/>
+                    </radialGradient>
+                </defs>
+                <ellipse cx="60" cy="112" rx="26" ry="5" fill="#94A3B8" opacity="0.45"/>
+                <line x1="60" y1="24" x2="60" y2="11" stroke="#64748B" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="60" cy="9" r="6.5" fill="url(#orbPastel)"/>
+                <rect x="15" y="42" width="10" height="22" rx="5" fill="#60A5FA"/>
+                <rect x="95" y="42" width="10" height="22" rx="5" fill="#60A5FA"/>
+                <path d="M26 78 C15 78, 13 92, 23 95" stroke="#93C5FD" stroke-width="7" stroke-linecap="round"/>
+                <path d="M94 78 C105 78, 107 92, 97 95" stroke="#93C5FD" stroke-width="7" stroke-linecap="round"/>
+                <rect x="34" y="72" width="52" height="32" rx="15" fill="url(#bodyMint3D)"/>
+                <rect x="47" y="80" width="26" height="14" rx="6" fill="#FFFFFF" opacity="0.92"/>
+                <text x="60" y="90" text-anchor="middle" fill="#059669" font-family="Nunito, sans-serif" font-weight="800" font-size="9">PY</text>
+                <rect x="23" y="23" width="74" height="52" rx="24" fill="url(#headWhite3D)" stroke="#BAE6FD" stroke-width="2.5"/>
+                <rect x="32" y="33" width="56" height="32" rx="14" fill="url(#screenDark)"/>
+                <g class="pybot-eye">
+                    <circle cx="46" cy="47" r="6" fill="#38BDF8"/>
+                    <circle cx="48" cy="45" r="2" fill="#FFFFFF"/>
+                    <circle cx="74" cy="47" r="6" fill="#38BDF8"/>
+                    <circle cx="76" cy="45" r="2" fill="#FFFFFF"/>
+                </g>
+                <ellipse cx="39" cy="54" rx="4" ry="2.2" fill="#FDA4AF" opacity="0.8"/>
+                <ellipse cx="81" cy="54" rx="4" ry="2.2" fill="#FDA4AF" opacity="0.8"/>
+                <path d="M54 55 Q60 61 66 55" stroke="#6EE7B7" stroke-width="3" stroke-linecap="round" fill="none"/>
+            </svg>
+        </button>
+    </aside>
+
+    <!-- ================= MODAL CÀI ĐẶT GOOGLE SHEETS CHO GIÁO VIÊN (?teacher=1) ================= -->
+    <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-[20px] max-w-lg w-full p-6 shadow-xl border-2 border-sky-200 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-display text-lg font-extrabold text-ink">⚙️ Cấu hình Google Sheets (Cả 2 Phiếu)</h3>
+                <button type="button" onclick="toggleTeacherModal(false)" class="text-slate-400 hover:text-ink font-extrabold text-lg">✕</button>
+            </div>
+
+            <div>
+                <label class="block text-xs font-extrabold text-sky-700 mb-1">📘 URL Google Sheets — PHT 1: Biến và Lệnh gán:</label>
+                <input type="url" id="gsheet-url-tab1" class="font-mono w-full px-3.5 py-2 rounded-2xl bg-cream border-2 border-slate-200 text-xs text-ink">
+            </div>
+
+            <div>
+                <label class="block text-xs font-extrabold text-peach-700 mb-1">🔐 URL Google Sheets — PHT 2: Giải mã mật thư:</label>
+                <input type="url" id="gsheet-url-tab2" class="font-mono w-full px-3.5 py-2 rounded-2xl bg-cream border-2 border-slate-200 text-xs text-ink">
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button type="button" onclick="saveTeacherUrls()" class="btn-3d px-5 py-2 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs sm:text-sm">
+                    💾 Lưu cấu hình
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. CẤU HÌNH GOOGLE SHEETS RIÊNG CHO TỪNG TAB & QUẢN LÝ CHUYỂN TAB
+           ========================================================================= */
+        const DEFAULT_GSHEET_TAB1_URL = 'https://script.google.com/macros/s/AKfycbxVxwj4asjfsSsK97omo1TxiuNK9Vcc1NalEVtrzyhDOMtvFXoSwVyrKDh3EeEKDr41/exec';
+        const DEFAULT_GSHEET_TAB2_URL = 'https://script.google.com/macros/s/AKfycbwT2WKet1dUGDuctDbePQdT3gGA4tPuwdq62tVECMcr-IDugYKyX5Rv1kKoJeXpdmCT8g/exec';
+
+        const KEY_URL_TAB1 = 'b17_2tab_url_tab1';
+        const KEY_URL_TAB2 = 'b17_2tab_url_tab2';
+        const KEY_DRAFT_ALL = 'b17_2tab_draft_v1';
+
+        let currentTab = 1;
+        let activeInputElement = null;
+
+        function getTab1GsheetUrl() {
+            return (localStorage.getItem(KEY_URL_TAB1) || DEFAULT_GSHEET_TAB1_URL).trim();
+        }
+        function getTab2GsheetUrl() {
+            return (localStorage.getItem(KEY_URL_TAB2) || DEFAULT_GSHEET_TAB2_URL).trim();
+        }
+
+        function switchActivityTab(tabNumber) {
+            currentTab = tabNumber;
+            const p1 = document.getElementById('tab-panel-1');
+            const p2 = document.getElementById('tab-panel-2');
+            const b1 = document.getElementById('tab-btn-1');
+            const b2 = document.getElementById('tab-btn-2');
+            const st1 = document.getElementById('header-status-tab1');
+            const st2 = document.getElementById('header-status-tab2');
+
+            if (tabNumber === 1) {
+                p1.classList.remove('hidden');
+                p2.classList.add('hidden');
+                st1.classList.remove('hidden');
+                st2.classList.add('hidden');
+
+                b1.className = 'btn-3d py-3 px-4 rounded-2xl flex items-center justify-center gap-2.5 text-sm sm:text-base font-extrabold transition-all bg-sky-500 text-white';
+                b2.className = 'btn-3d py-3 px-4 rounded-2xl flex items-center justify-center gap-2.5 text-sm sm:text-base font-extrabold transition-all bg-cream hover:bg-peach-50 text-ink border border-slate-200';
+                setPybotSay('📘 Đang ở <strong>PHT 1: Biến và Lệnh gán</strong>! Hãy hoàn thành 4 câu hỏi về biến và lệnh gán nhé!');
+            } else {
+                p1.classList.add('hidden');
+                p2.classList.remove('hidden');
+                st1.classList.add('hidden');
+                st2.classList.remove('hidden');
+
+                b2.className = 'btn-3d py-3 px-4 rounded-2xl flex items-center justify-center gap-2.5 text-sm sm:text-base font-extrabold transition-all bg-peach-500 text-white';
+                b1.className = 'btn-3d py-3 px-4 rounded-2xl flex items-center justify-center gap-2.5 text-sm sm:text-base font-extrabold transition-all bg-cream hover:bg-sky-50 text-ink border border-slate-200';
+                startTimerIfNeeded();
+                setPybotSay('🔐 Chào mừng đến với <strong>PHT 2: Giải mã mật thư</strong>! Hãy chọn đúng Gói số (1–6) của nhóm và giải mã thật nhanh nhé!');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* =========================================================================
+           2. DỮ LIỆU 6 GÓI MẬT THƯ CHO TAB 2
+           ========================================================================= */
+        const CIPHER_PACKS = {
+            1: {
+                id: 1,
+                label: 'Gói số 1',
+                groupHint: 'Nhóm 1',
+                secretMessage: 'BIEN LA TEN VUNG NHO',
+                numItems: [
+                    { code: '(1)', expr: '10 // 3 - 15 % 14', numAns: 2, charAns: 'B', explain: '3 - 1 = 2 ➔ B' },
+                    { code: '(2)', expr: '(5.5 * 2) - (12 % 5)', numAns: 9, charAns: 'I', explain: '11.0 - 2 = 9 ➔ I' },
+                    { code: '(3)', expr: '2 ** 3 - (15 // 4)', numAns: 5, charAns: 'E', explain: '8 - 3 = 5 ➔ E' },
+                    { code: '(4)', expr: '(4 ** 2) - 10 // 5', numAns: 14, charAns: 'N', explain: '16 - 2 = 14 ➔ N' },
+                    { code: '(5)', expr: '15 // 2 + 5 % 2', numAns: 8, charAns: 'H', explain: '7 + 1 = 8 ➔ H' },
+                    { code: '(6)', expr: '20 % 3 + 13', numAns: 15, charAns: 'O', explain: '2 + 13 = 15 ➔ O' }
+                ],
+                strItems: [
+                    { code: '(7)', expr: '" " + "L" + "A"*1 + " " + "T"+"E"+"N"+" "', strAns: ' LA TEN ', displayAns: '" LA TEN "' },
+                    { code: '(8)', expr: '"V" + "U" + "NG" + " N"', strAns: 'VUNG N', displayAns: '"VUNG N"' }
+                ],
+                formulaText: '(1) + (2) + (3) + (4) + (5) + (6) + (7) + (8)',
+                sequence: ['(1)', '(2)', '(3)', '(4)', '(5)', '(6)', '(7)', '(8)']
+            },
+            2: {
+                id: 2,
+                label: 'Gói số 2',
+                groupHint: 'Nhóm 2',
+                secretMessage: 'LENH GAN GIA TRI',
+                numItems: [
+                    { code: '(1)', expr: '3 ** 2 + 15 // 4', numAns: 12, charAns: 'L', explain: '9 + 3 = 12 ➔ L' },
+                    { code: '(2)', expr: '25 % 7 + 2 ** 0', numAns: 5, charAns: 'E', explain: '4 + 1 = 5 ➔ E' },
+                    { code: '(3)', expr: '(3.0 * 5) - 1', numAns: 14, charAns: 'N', explain: '15.0 - 1 = 14 ➔ N' },
+                    { code: '(4)', expr: '2 ** 4 - (16 // 2)', numAns: 8, charAns: 'H', explain: '16 - 8 = 8 ➔ H' },
+                    { code: '(5)', expr: '10.5 * 2 - 1', numAns: 20, charAns: 'T', explain: '21.0 - 1 = 20 ➔ T' },
+                    { code: '(6)', expr: '4 ** 2 + 10 % 8', numAns: 18, charAns: 'R', explain: '16 + 2 = 18 ➔ R' },
+                    { code: '(7)', expr: '25 // 3 + 1', numAns: 9, charAns: 'I', explain: '8 + 1 = 9 ➔ I' }
+                ],
+                strItems: [
+                    { code: '(8)', expr: '" GAN " + "x"*0', strAns: ' GAN ', displayAns: '" GAN "' },
+                    { code: '(9)', expr: '"G" + "I" + "A " * 1', strAns: 'GIA ', displayAns: '"GIA "' }
+                ],
+                formulaText: '(1) + (2) + (3) + (4) + (5) + (6) + (7) + (8) + (9)',
+                sequence: ['(1)', '(2)', '(3)', '(4)', '(5)', '(6)', '(7)', '(8)', '(9)']
+            },
+            3: {
+                id: 3,
+                label: 'Gói số 3',
+                groupHint: 'Nhóm 3',
+                secretMessage: 'KHONG DUNG TU KHOA',
+                numItems: [
+                    { code: '(1)', expr: '45 // 4 - 0 ** 5', numAns: 11, charAns: 'K', explain: '11 - 0 = 11 ➔ K' },
+                    { code: '(2)', expr: '(17 // 2) ** 1', numAns: 8, charAns: 'H', explain: '8^1 = 8 ➔ H' },
+                    { code: '(3)', expr: '2 ** 4 - (5 % 4)', numAns: 15, charAns: 'O', explain: '16 - 1 = 15 ➔ O' },
+                    { code: '(4)', expr: '7.5 * 2 - (25 // 15)', numAns: 14, charAns: 'N', explain: '15.0 - 1 = 14 ➔ N' },
+                    { code: '(5)', expr: '3 ** 2 - (10 % 3) * 2', numAns: 7, charAns: 'G', explain: '9 - 2 = 7 ➔ G' },
+                    { code: '(6)', expr: '20 // 3 + 5', numAns: 11, charAns: 'K', explain: '6 + 5 = 11 ➔ K' },
+                    { code: '(7)', expr: '(3 ** 2) - 1', numAns: 8, charAns: 'H', explain: '9 - 1 = 8 ➔ H' },
+                    { code: '(8)', expr: '18 % 4 + 13', numAns: 15, charAns: 'O', explain: '2 + 13 = 15 ➔ O' },
+                    { code: '(9)', expr: '10 // 6', numAns: 1, charAns: 'A', explain: '1 ➔ A' }
+                ],
+                strItems: [
+                    { code: '(10)', expr: '" " + "D" + "U"*1 + "NG "', strAns: ' DUNG ', displayAns: '" DUNG "' },
+                    { code: '(11)', expr: '"T" + "U "*1 + "sai"*0', strAns: 'TU ', displayAns: '"TU "' }
+                ],
+                formulaText: '(1) + (2) + (3) + (4) + (5) + (6) + (7) + (8) + (9) + (10) + (11)',
+                sequence: ['(1)', '(2)', '(3)', '(4)', '(5)', '(6)', '(7)', '(8)', '(9)', '(10)', '(11)']
+            },
+            4: {
+                id: 4,
+                label: 'Gói số 4',
+                groupHint: 'Nhóm 4',
+                secretMessage: 'CHIA LAY PHAN DU',
+                numItems: [
+                    { code: '(1)', expr: '15 % 4', numAns: 3, charAns: 'C', explain: 'Số dư 3 ➔ C' },
+                    { code: '(2)', expr: '2 ** 3 + (0 // 5)', numAns: 8, charAns: 'H', explain: '8 + 0 = 8 ➔ H' },
+                    { code: '(3)', expr: '10.5 * 2 - 12', numAns: 9, charAns: 'I', explain: '21.0 - 12 = 9 ➔ I' },
+                    { code: '(4)', expr: '3 ** 2 % 8', numAns: 1, charAns: 'A', explain: '9 % 8 = 1 ➔ A' },
+                    { code: '(5)', expr: '2 ** 2', numAns: 4, charAns: 'D', explain: '4 ➔ D' },
+                    { code: '(6)', expr: '15 // 2 + 14', numAns: 21, charAns: 'U', explain: '7 + 14 = 21 ➔ U' }
+                ],
+                strItems: [
+                    { code: '(7)', expr: '" LAY " + "x"*0', strAns: ' LAY ', displayAns: '" LAY "' },
+                    { code: '(8)', expr: '"P" + "H" + "A" + "N "*1', strAns: 'PHAN ', displayAns: '"PHAN "' }
+                ],
+                formulaText: '(1) + (2) + (3) + (4) + (5) + (6) + (7) + (8)',
+                sequence: ['(1)', '(2)', '(3)', '(4)', '(5)', '(6)', '(7)', '(8)']
+            },
+            5: {
+                id: 5,
+                label: 'Gói số 5',
+                groupHint: 'Nhóm 5',
+                secretMessage: 'PHEP NOI XAU',
+                numItems: [
+                    { code: '(1)', expr: '4 ** 2 + (0 % 10)', numAns: 16, charAns: 'P', explain: '16 + 0 = 16 ➔ P' },
+                    { code: '(2)', expr: '32 // 4 + (5 % 5)', numAns: 8, charAns: 'H', explain: '8 + 0 = 8 ➔ H' },
+                    { code: '(3)', expr: '17 % 6', numAns: 5, charAns: 'E', explain: 'Số dư 5 ➔ E' },
+                    { code: '(4)', expr: '(5.0 * 3) + 1 ** 10', numAns: 16, charAns: 'P', explain: '15.0 + 1 = 16 ➔ P' },
+                    { code: '(5)', expr: '15 // 2 + 17', numAns: 24, charAns: 'X', explain: '7 + 17 = 24 ➔ X' },
+                    { code: '(6)', expr: '5 % 2', numAns: 1, charAns: 'A', explain: '1 ➔ A' },
+                    { code: '(7)', expr: '(4.5 * 2) + 12', numAns: 21, charAns: 'U', explain: '9.0 + 12 = 21 ➔ U' }
+                ],
+                strItems: [
+                    { code: '(8)', expr: '" NOI" + " "*0', strAns: ' NOI', displayAns: '" NOI"' },
+                    { code: '(9)', expr: '" "', strAns: ' ', displayAns: '" " (1 dấu cách)' }
+                ],
+                formulaText: '(1) + (2) + (3) + (4) + (5) + (6) + (7) + (8) + (9)',
+                sequence: ['(1)', '(2)', '(3)', '(4)', '(5)', '(6)', '(7)', '(8)', '(9)']
+            },
+            6: {
+                id: 6,
+                label: 'Gói số 6',
+                groupHint: 'Nhóm 6',
+                secretMessage: 'UU TIEN TRONG NGOAC',
+                numItems: [
+                    { code: '(1)', expr: '5 ** 2 - (15 // 3)', numAns: 20, charAns: 'T', explain: '25 - 5 = 20 ➔ T' },
+                    { code: '(2)', expr: '10.5 * 2 - 12', numAns: 9, charAns: 'I', explain: '21.0 - 12 = 9 ➔ I' },
+                    { code: '(3)', expr: '(15 % 7) * 5', numAns: 5, charAns: 'E', explain: '1 * 5 = 5 ➔ E' },
+                    { code: '(4)', expr: '95 - 3*(2**2)', numAns: 14, charAns: 'N', explain: '95 - 81 = 14 ➔ N' },
+                    { code: '(4*)', expr: '3 ** 2 + 5', numAns: 14, charAns: 'N', explain: '9 + 5 = 14 ➔ N' },
+                    { code: '(5)', expr: '10 // 3 + 4', numAns: 7, charAns: 'G', explain: '3 + 4 = 7 ➔ G' },
+                    { code: '(6)', expr: '16 % 5 + 14', numAns: 15, charAns: 'O', explain: '1 + 14 = 15 ➔ O' },
+                    { code: '(7)', expr: '0 ** 2 + 1', numAns: 1, charAns: 'A', explain: '0 + 1 = 1 ➔ A' },
+                    { code: '(8)', expr: '15 % 4', numAns: 3, charAns: 'C', explain: 'Số dư 3 ➔ C' }
+                ],
+                strItems: [
+                    { code: '(9)', expr: '"U"*2', strAns: 'UU', displayAns: '"UU"' },
+                    { code: '(10)', expr: '" T" + "R" + "O" + "N" + "G "*1', strAns: ' TRONG ', displayAns: '" TRONG "' }
+                ],
+                formulaText: '(1) + (2) + (3) + (4) + (4*) + (5) + (6) + (7) + (8) + (9) + (10)',
+                sequence: ['(1)', '(2)', '(3)', '(4)', '(4*)', '(5)', '(6)', '(7)', '(8)', '(9)', '(10)']
+            }
+        };
+
+        /* =========================================================================
+           3. KHỞI TẠO TRANG & LƯU NHÁP
+           ========================================================================= */
+        const TOTAL_COUNTDOWN_SECONDS = 10 * 60;
+        let currentPackId = 1;
+        let remainingSeconds = TOTAL_COUNTDOWN_SECONDS;
+        let timerInterval = null;
+        let pht1LastData = null;
+        let cipherLastData = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('input[type="text"], textarea').forEach(el => {
+                el.addEventListener('focus', () => { activeInputElement = el; });
+            });
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const isTeacherMode = urlParams.get('teacher') === '1';
+            const gearBtn = document.getElementById('btn-teacher-gear');
+            if (!isTeacherMode && gearBtn) {
+                gearBtn.classList.add('hidden');
+            }
+
+            document.getElementById('gsheet-url-tab1').value = getTab1GsheetUrl();
+            document.getElementById('gsheet-url-tab2').value = getTab2GsheetUrl();
+
+            renderAlphabetGrid();
+            renderPackSelector();
+            restoreAllDrafts();
+            renderCurrentPack();
+            updatePht1Progress();
+        });
+
+        function saveAllDrafts() {
+            const draft = {
+                name: document.getElementById('shared-name').value,
+                cls: document.getElementById('shared-class').value,
+                grp: document.getElementById('shared-group').value,
+                packId: currentPackId,
+                q1Def: document.getElementById('ans-q1-def').value,
+                q1Syn: document.getElementById('ans-q1-syntax').value,
+                q2R1: document.getElementById('ans-q2-r1').value,
+                q2R2: document.getElementById('ans-q2-r2').value,
+                q2R3: document.getElementById('ans-q2-r3').value,
+                q3: document.getElementById('ans-q3').value,
+                q4What: document.getElementById('ans-q4-what').value,
+                q4Why: document.getElementById('ans-q4-why').value
+            };
+            localStorage.setItem(KEY_DRAFT_ALL, JSON.stringify(draft));
+        }
+
+        function restoreAllDrafts() {
+            try {
+                const raw = localStorage.getItem(KEY_DRAFT_ALL);
+                if (!raw) return;
+                const d = JSON.parse(raw);
+                if (d.name) document.getElementById('shared-name').value = d.name;
+                if (d.cls) document.getElementById('shared-class').value = d.cls;
+                if (d.grp) document.getElementById('shared-group').value = d.grp;
+                if (d.packId && CIPHER_PACKS[d.packId]) currentPackId = d.packId;
+                if (d.q1Def) document.getElementById('ans-q1-def').value = d.q1Def;
+                if (d.q1Syn) document.getElementById('ans-q1-syntax').value = d.q1Syn;
+                if (d.q2R1) document.getElementById('ans-q2-r1').value = d.q2R1;
+                if (d.q2R2) document.getElementById('ans-q2-r2').value = d.q2R2;
+                if (d.q2R3) document.getElementById('ans-q2-r3').value = d.q2R3;
+                if (d.q3) document.getElementById('ans-q3').value = d.q3;
+                if (d.q4What) document.getElementById('ans-q4-what').value = d.q4What;
+                if (d.q4Why) document.getElementById('ans-q4-why').value = d.q4Why;
+                renderPackSelector();
+            } catch (e) {}
+        }
+
+        /* =========================================================================
+           4. LOGIC TAB 1: PHIẾU HỌC TẬP SỐ 1
+           ========================================================================= */
+        function insertSymbol(event, symbol) {
+            event.preventDefault();
+            const target = activeInputElement || document.getElementById('ans-q1-syntax');
+            target.focus();
+            const start = target.selectionStart ?? target.value.length;
+            const end = target.selectionEnd ?? target.value.length;
+            target.value = target.value.substring(0, start) + symbol + target.value.substring(end);
+            target.setSelectionRange(start + symbol.length, start + symbol.length);
+            onPht1AnswerChange();
+        }
+
+        function onPht1AnswerChange() {
+            updatePht1Progress();
+            saveAllDrafts();
+        }
+
+        function updatePht1Progress() {
+            let done = 0;
+            if (document.getElementById('ans-q1-def').value.trim() || document.getElementById('ans-q1-syntax').value.trim()) done++;
+            if (document.getElementById('ans-q2-r1').value.trim() || document.getElementById('ans-q2-r2').value.trim() || document.getElementById('ans-q2-r3').value.trim()) done++;
+            if (document.getElementById('ans-q3').value.trim()) done++;
+            if (document.getElementById('ans-q4-what').value.trim() || document.getElementById('ans-q4-why').value.trim()) done++;
+            document.getElementById('pht1-progress-text').textContent = `${done}/4 câu`;
+        }
+
+        function runMemSimulation() {
+            const memX = document.getElementById('mem-x');
+            const memY = document.getElementById('mem-y');
+            memX.classList.remove('animate-fly-in');
+            memY.classList.remove('animate-fly-in');
+            void memX.offsetWidth;
+
+            memX.textContent = '18';
+            memX.className = 'h-11 rounded-xl bg-sky-500 text-white flex items-center justify-center font-mono text-xl font-extrabold shadow-sm animate-fly-in';
+            setTimeout(() => {
+                memY.textContent = '5';
+                memY.className = 'h-11 rounded-xl bg-mint-500 text-white flex items-center justify-center font-mono text-xl font-extrabold shadow-sm animate-fly-in';
+            }, 220);
+            setPybotSay('👀 Quan sát ô nhớ RAM kìa! Bây giờ em hãy tự diễn đạt ý nghĩa của lệnh <code>x, y = 18, 5</code> vào ô trả lời Câu 3 nhé!');
+        }
+
+        function normalizeText(str) {
+            return (str || '').toLowerCase().normalize('NFC').replace(/\s+/g, ' ').trim();
+        }
+
+        function hasAnyKeyword(text, keywords) {
+            return keywords.some(kw => text.includes(kw));
+        }
+
+        function renderPht1QuestionReview(qIndex, score, maxScore, standardHtml) {
+            const badge = document.getElementById(`pht1-badge-q${qIndex}`);
+            const reviewBox = document.getElementById(`pht1-review-q${qIndex}`);
+            badge.classList.remove('hidden', 'bg-mint-100', 'text-mint-700', 'bg-sky-100', 'text-sky-700', 'bg-peach-100', 'text-peach-700');
+
+            let statusLabel = '';
+            if (score >= maxScore * 0.85) {
+                badge.classList.add('bg-mint-100', 'text-mint-700');
+                statusLabel = '🌟 Xuất sắc';
+            } else if (score >= maxScore * 0.5) {
+                badge.classList.add('bg-sky-100', 'text-sky-700');
+                statusLabel = '👍 Khá tốt';
+            } else {
+                badge.classList.add('bg-peach-100', 'text-peach-700');
+                statusLabel = '📝 Cần bổ sung';
+            }
+            badge.textContent = `${Number(score.toFixed(2))}/${Number(maxScore.toFixed(2))}đ • ${statusLabel}`;
+
+            reviewBox.classList.remove('hidden');
+            reviewBox.innerHTML = `
+                <div class="rounded-2xl bg-mint-50 border border-mint-200 p-4 text-xs sm:text-sm text-ink leading-relaxed">
+                    <p class="font-extrabold text-mint-700 mb-1.5">📖 Đáp án chuẩn &amp; Gợi ý đối chiếu (SGK Tin học 10):</p>
+                    ${standardHtml}
+                </div>
+            `;
+        }
+
+        async function submitPht1() {
+            const name = document.getElementById('shared-name').value.trim();
+            const cls = document.getElementById('shared-class').value.trim();
+            const grp = document.getElementById('shared-group').value.trim();
+
+            const q1Def = document.getElementById('ans-q1-def').value.trim();
+            const q1Syn = document.getElementById('ans-q1-syntax').value.trim();
+            const q2R1 = document.getElementById('ans-q2-r1').value.trim();
+            const q2R2 = document.getElementById('ans-q2-r2').value.trim();
+            const q2R3 = document.getElementById('ans-q2-r3').value.trim();
+            const q3 = document.getElementById('ans-q3').value.trim();
+            const q4What = document.getElementById('ans-q4-what').value.trim();
+            const q4Why = document.getElementById('ans-q4-why').value.trim();
+
+            if (!name || !cls) {
+                setPybotSay('⚠️ Em hãy điền đầy đủ <strong>Tên HS</strong> và <strong>Lớp</strong> ở đầu trang trước khi nộp bài nhé!');
+                document.getElementById('shared-name').focus();
+                return;
+            }
+            if (!q1Def || !q1Syn || !q2R1 || !q2R2 || !q2R3 || !q3 || !q4What || !q4Why) {
+                setPybotSay('📝 Vẫn còn ô trả lời đang bỏ trống ở Tab 1 kìa! Em hãy điền đủ ý cho cả 4 câu rồi bấm nộp bài lại nhé!');
+                return;
+            }
+
+            // Câu 1 (2.0đ)
+            let s1Def = 0;
+            const nQ1Def = normalizeText(q1Def);
+            if (hasAnyKeyword(nQ1Def, ['vùng nhớ', 'vung nho', 'ô nhớ', 'o nho', 'bộ nhớ', 'bo nho'])) s1Def += 0.4;
+            if (hasAnyKeyword(nQ1Def, ['đặt tên', 'dat ten', 'tên biến', 'ten bien', 'có tên', 'co ten'])) s1Def += 0.3;
+            if (hasAnyKeyword(nQ1Def, ['lưu trữ', 'luu tru', 'lưu', 'luu', 'chứa', 'chua', 'giá trị', 'gia tri', 'dữ liệu', 'du lieu', 'thay đổi', 'thay doi'])) s1Def += 0.3;
+            s1Def = Math.min(1.0, Math.round(s1Def * 10) / 10);
+
+            let s1Syn = 0;
+            const nQ1Syn = normalizeText(q1Syn);
+            if (nQ1Syn.includes('=') && !nQ1Syn.includes('==') && !nQ1Syn.includes(':=')) {
+                const parts = nQ1Syn.split('=');
+                if (parts[0].trim().length > 0 && parts[1].trim().length > 0) s1Syn = 1.0;
+            }
+            const s1 = Math.min(2.0, Math.round((s1Def + s1Syn) * 10) / 10);
+            renderPht1QuestionReview(1, s1, 2.0, `
+                <ul class="list-disc pl-5 space-y-1">
+                    <li><strong>Ý 1 - Biến là gì (1.0đ):</strong> Biến là một <strong>vùng nhớ được đặt tên</strong> dùng để <strong>lưu trữ dữ liệu</strong> và giá trị của biến có thể <strong>thay đổi</strong> trong quá trình thực hiện chương trình.</li>
+                    <li><strong>Ý 2 - Cú pháp tổng quát của lệnh gán (1.0đ):</strong> <code class="font-mono font-bold bg-white px-2 py-0.5 rounded border border-mint-200">&lt;tên biến&gt; = &lt;biểu thức&gt;</code></li>
+                </ul>
+            `);
+
+            // Câu 2 (3.0đ)
+            const rulesInput = [normalizeText(q2R1), normalizeText(q2R2), normalizeText(q2R3)];
+            const matchedCategories = new Set();
+            rulesInput.forEach(r => {
+                if (!matchedCategories.has('chars') && hasAnyKeyword(r, ['chữ cái', 'chu cai', 'chữ số', 'chu so', 'gạch dưới', 'gach duoi', '_', 'khoảng trắng', 'khoang trang', 'dấu cách', 'dau cach', 'ký tự đặc biệt', 'ki tu dac biet'])) {
+                    matchedCategories.add('chars'); return;
+                }
+                if (!matchedCategories.has('nostartnum') && hasAnyKeyword(r, ['bắt đầu', 'bat dau', 'đứng đầu', 'dung dau', 'đầu tiên', 'dau tien']) && hasAnyKeyword(r, ['số', 'so'])) {
+                    matchedCategories.add('nostartnum'); return;
+                }
+                if (!matchedCategories.has('case_sensitive') && hasAnyKeyword(r, ['phân biệt', 'phan biet', 'chữ hoa', 'chu hoa', 'chữ thường', 'chu thuong', 'hoa', 'thường', 'thuong', 'khác nhau', 'khac nhau', 'case'])) {
+                    matchedCategories.add('case_sensitive');
+                }
+            });
+            const s2 = matchedCategories.size * 1.0;
+            renderPht1QuestionReview(2, s2, 3.0, `
+                <ol class="list-decimal pl-5 space-y-1">
+                    <li><strong>Quy tắc 1 (1.0đ):</strong> Chỉ gồm các <strong>chữ cái tiếng Anh</strong> (<code>a–z, A–Z</code>), các <strong>chữ số</strong> (<code>0–9</code>) và <strong>dấu gạch dưới</strong> (<code>_</code>).</li>
+                    <li><strong>Quy tắc 2 (1.0đ):</strong> <strong>Không được bắt đầu bằng chữ số</strong>.</li>
+                    <li><strong>Quy tắc 3 (1.0đ):</strong> <strong>Phân biệt chữ hoa và chữ thường</strong> (ví dụ: <code>a</code> và <code>A</code> là hai biến khác nhau).</li>
+                </ol>
+            `);
+
+            // Câu 3 (2.5đ)
+            let s3 = 0;
+            const nQ3 = normalizeText(q3);
+            if (nQ3.includes('x') && nQ3.includes('18')) s3 += 1.0;
+            if (nQ3.includes('y') && nQ3.includes('5')) s3 += 1.0;
+            if (hasAnyKeyword(nQ3, ['gán', 'gan', 'nhận', 'nhan', 'bằng', 'bang', 'giá trị', 'gia tri', 'đồng thời', 'dong thoi'])) s3 += 0.5;
+            s3 = Math.min(2.5, Math.round(s3 * 10) / 10);
+            renderPht1QuestionReview(3, s3, 2.5, `
+                <p>Lệnh <code class="font-mono font-bold bg-white px-1.5 py-0.5 rounded border border-mint-200">x, y = 18, 5</code> là <strong>lệnh gán đồng thời</strong>: <strong>Gán giá trị <code>18</code> cho biến <code>x</code> và gán giá trị <code>5</code> cho biến <code>y</code></strong>.</p>
+            `);
+
+            // Câu 4 (2.5đ)
+            let s4What = 0, s4Why = 0;
+            const nQ4What = normalizeText(q4What);
+            const nQ4Why = normalizeText(q4Why);
+            if (hasAnyKeyword(nQ4What, ['lỗi', 'loi', 'error', 'typeerror', 'không thực hiện', 'khong thuc hien', 'không chạy', 'khong chay', 'báo lỗi', 'bao loi'])) s4What = 1.25;
+            if (hasAnyKeyword(nQ4Why, ['số nguyên', 'so nguyen', 'int', 'kiểu số', 'kieu so'])) s4Why += 0.4;
+            if (hasAnyKeyword(nQ4Why, ['xâu', 'xau', 'chuỗi', 'chuoi', 'str', 'ký tự', 'ki tu'])) s4Why += 0.4;
+            if (hasAnyKeyword(nQ4Why, ['khác kiểu', 'khac kieu', 'kiểu dữ liệu', 'kieu du lieu', 'không thể cộng', 'khong the cong', 'không cộng được', 'khong cong duoc', 'không hỗ trợ', 'khong ho tro'])) s4Why += 0.45;
+            s4Why = Math.min(1.25, Math.round(s4Why * 100) / 100);
+            const s4 = Math.min(2.5, Math.round((s4What + s4Why) * 100) / 100);
+            renderPht1QuestionReview(4, s4, 2.5, `
+                <ul class="list-disc pl-5 space-y-1">
+                    <li><strong>Ý 1 (1.25đ):</strong> Chương trình sẽ <strong>báo lỗi kiểu dữ liệu (<code>TypeError</code>)</strong>.</li>
+                    <li><strong>Ý 2 (1.25đ):</strong> Vì <code>x = 5</code> thuộc kiểu <strong>số nguyên (<code>int</code>)</strong>, còn <code>y = "Tin học 10"</code> thuộc kiểu <strong>xâu ký tự (<code>str</code>)</strong>. Python không hỗ trợ cộng trực tiếp hai dữ liệu khác kiểu.</li>
+                </ul>
+            `);
+
+            const totalScore = Math.min(10, Math.round((s1 + s2 + s3 + s4) * 10) / 10);
+            const summarySec = document.getElementById('pht1-summary-section');
+            document.getElementById('pht1-summary-student').textContent = `${name} — Lớp ${cls}${grp ? ` (${grp})` : ''}`;
+            document.getElementById('pht1-summary-score').textContent = totalScore.toFixed(1);
+            document.getElementById('pht1-summary-breakdown').textContent = `C1: ${Number(s1.toFixed(2))}/2 • C2: ${Number(s2.toFixed(2))}/3 • C3: ${Number(s3.toFixed(2))}/2.5 • C4: ${Number(s4.toFixed(2))}/2.5`;
+
+            let commentText = totalScore >= 8.5
+                ? '🌟 Tuyệt vời! Em nắm rất vững khái niệm biến, quy tắc đặt tên và cách hoạt động của lệnh gán trong Python.'
+                : (totalScore >= 6.5
+                    ? '👍 Làm tốt lắm! Em hãy đối chiếu thêm phần đáp án chuẩn bên trên để hoàn thiện hơn nhé.'
+                    : '💪 Cố gắng lên nhé! Em hãy đọc kỹ phần Đáp án chuẩn ở từng câu để bổ sung các từ khóa quan trọng.');
+            document.getElementById('pht1-summary-comment').textContent = commentText;
+            summarySec.classList.remove('hidden');
+            setPybotSay(`🎉 Chúc mừng <strong>${name}</strong> đã hoàn thành PHT 1 (${totalScore.toFixed(1)}/10đ)! Bấm nút sang <strong>PHT 2: Giải mã mật thư</strong> để tiếp tục nhé!`);
+
+            pht1LastData = {
+                timestamp: new Date().toLocaleString('vi-VN'),
+                hoTen: name,
+                lop: cls,
+                stt: grp || 'Không có',
+                cau1a: q1Def,
+                cau1b: q1Syn,
+                cau1: `[Định nghĩa]: ${q1Def} | [Cú pháp]: ${q1Syn}`,
+                cau2: `1) ${q2R1}\n2) ${q2R2}\n3) ${q2R3}`,
+                cau3: q3,
+                cau4a: q4What,
+                cau4b: q4Why,
+                cau4: `[Hiện tượng]: ${q4What} | [Giải thích]: ${q4Why}`,
+                diemC1: Number(s1.toFixed(2)),
+                diemC2: Number(s2.toFixed(2)),
+                diemC3: Number(s3.toFixed(2)),
+                diemC4: Number(s4.toFixed(2)),
+                diem: totalScore.toFixed(1),
+                chiTietDiem: { s1, s2, s3, s4 }
+            };
+
+            const badge = document.getElementById('pht1-gsheet-badge');
+            badge.textContent = '⏳ Đang gửi PHT 1 lên Google Sheets...';
+            try {
+                await fetch(getTab1GsheetUrl(), {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(pht1LastData)
+                });
+                badge.textContent = '✅ Đã gửi PHT 1 về Google Sheets!';
+                badge.classList.add('text-mint-700');
+            } catch (e) {
+                badge.textContent = '⚠️ Lỗi mạng khi gửi Google Sheets';
+            }
+
+            summarySec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function resetPht1() {
+            document.querySelectorAll('.pht1-input').forEach(el => el.value = '');
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`pht1-badge-q${i}`).classList.add('hidden');
+                document.getElementById(`pht1-review-q${i}`).classList.add('hidden');
+            }
+            document.getElementById('pht1-summary-section').classList.add('hidden');
+            updatePht1Progress();
+            saveAllDrafts();
+        }
+
+        /* =========================================================================
+           5. LOGIC TAB 2: TRÒ CHƠI GIẢI MÃ MẬT THƯ (6 NHÓM)
+           ========================================================================= */
+        function startTimerIfNeeded() {
+            if (timerInterval) return;
+            updateTimerUI();
+            timerInterval = setInterval(() => {
+                if (remainingSeconds > 0) {
+                    remainingSeconds--;
+                    updateTimerUI();
+                    if (remainingSeconds === 60 && currentTab === 2) {
+                        setPybotSay('⏰ Chỉ còn <strong>1 phút cuối cùng</strong> cho Trò chơi Mật thư! Nhanh tay nộp bài nhé!');
+                    } else if (remainingSeconds === 0) {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        if (currentTab === 2) setPybotSay('🔔 <strong>Hết giờ 10 phút!</strong> Hãy bấm ngay nút <strong>Nộp Mật Thư &amp; Chấm Điểm</strong> nhé!');
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const mins = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+            const secs = String(remainingSeconds % 60).padStart(2, '0');
+            const display = document.getElementById('timer-display');
+            const box = document.getElementById('header-status-tab2');
+            display.textContent = `${mins}:${secs}`;
+
+            if (remainingSeconds <= 60) {
+                box.classList.remove('bg-sky-100', 'border-sky-200');
+                box.classList.add('bg-rose-100', 'border-rose-300');
+                display.classList.add('text-rose-600');
+            } else {
+                box.classList.add('bg-sky-100', 'border-sky-200');
+                box.classList.remove('bg-rose-100', 'border-rose-300');
+                display.classList.remove('text-rose-600');
+            }
+        }
+
+        function formatElapsedTime() {
+            const spent = Math.max(0, TOTAL_COUNTDOWN_SECONDS - remainingSeconds);
+            return `${String(Math.floor(spent / 60)).padStart(2, '0')}:${String(spent % 60).padStart(2, '0')}`;
+        }
+
+        function renderAlphabetGrid() {
+            const container = document.getElementById('alphabet-grid');
+            let html = '';
+            for (let i = 1; i <= 26; i++) {
+                const letter = String.fromCharCode(64 + i);
+                html += `
+                    <div class="rounded-xl bg-sky-50 border border-sky-200 py-1.5 px-1">
+                        <span class="block text-[10px] font-bold text-slate-500 leading-none">${i}</span>
+                        <span class="block font-mono text-sm font-extrabold text-sky-700 mt-0.5">${letter}</span>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        function toggleCheatSheet() {
+            document.getElementById('python-cheatsheet').classList.toggle('hidden');
+        }
+
+        function renderPackSelector() {
+            const container = document.getElementById('pack-selector');
+            let html = '';
+            for (let i = 1; i <= 6; i++) {
+                const pack = CIPHER_PACKS[i];
+                const isActive = i === currentPackId;
+                html += `
+                    <button type="button" onclick="selectPack(${i})"
+                        class="btn-3d p-2.5 rounded-2xl border-2 text-center transition-all ${
+                            isActive
+                                ? 'bg-peach-500 border-peach-600 text-white shadow-sm'
+                                : 'bg-cream hover:bg-peach-50 border-slate-200 text-ink'
+                        }">
+                        <span class="block text-xs font-extrabold">${pack.label}</span>
+                        <span class="block text-[11px] font-bold ${isActive ? 'text-peach-100' : 'text-slate-400'}">${pack.groupHint}</span>
+                    </button>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        function selectPack(packId) {
+            currentPackId = packId;
+            renderPackSelector();
+            renderCurrentPack();
+            saveAllDrafts();
+            document.getElementById('summary-section').classList.add('hidden');
+            setPybotSay(`📦 Nhóm em đã chọn <strong>Gói số ${packId}</strong>! Hãy cùng nhau giải mã từng biểu thức Python bên dưới nhé!`);
+        }
+
+        function renderCurrentPack() {
+            const pack = CIPHER_PACKS[currentPackId];
+            document.getElementById('pack-title-p1').textContent = `Phần 1 (${pack.label}): Giải mã chữ cái (Biểu thức số)`;
+            document.getElementById('merge-formula-display').textContent = pack.formulaText;
+
+            ['badge-p1', 'badge-p2', 'badge-p3'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            document.getElementById('review-final').classList.add('hidden');
+
+            const numBody = document.getElementById('num-expressions-body');
+            numBody.innerHTML = pack.numItems.map((item, idx) => `
+                <tr class="hover:bg-mint-50/40 transition-colors" id="row-num-${idx}">
+                    <td class="py-2.5 px-3 text-center font-mono font-extrabold text-mint-700">${item.code}</td>
+                    <td class="py-2.5 px-3 font-mono font-bold text-ink text-xs sm:text-sm">${item.expr}</td>
+                    <td class="py-2 px-2 text-center align-top">
+                        <input type="text" id="input-num-${idx}" oninput="onPieceInput()" placeholder="Số..."
+                            class="font-mono w-20 sm:w-24 text-center py-1.5 px-2 rounded-xl bg-cream border-2 border-slate-200 focus:border-mint-500 focus:bg-white focus:outline-none text-xs sm:text-sm font-bold text-ink">
+                        <div id="ans-hint-num-${idx}" class="hidden mt-1 font-mono text-[11px] font-extrabold"></div>
+                    </td>
+                    <td class="py-2 px-2 text-center align-top">
+                        <input type="text" maxlength="1" id="input-char-${idx}" oninput="onPieceInput()" placeholder="A-Z"
+                            class="font-mono uppercase w-16 sm:w-20 text-center py-1.5 px-2 rounded-xl bg-mint-50 border-2 border-mint-200 focus:border-mint-500 focus:bg-white focus:outline-none text-sm sm:text-base font-extrabold text-mint-700">
+                        <div id="ans-hint-char-${idx}" class="hidden mt-1 font-mono text-[11px] font-extrabold"></div>
+                    </td>
+                </tr>
+            `).join('');
+
+            const strContainer = document.getElementById('str-expressions-container');
+            strContainer.innerHTML = pack.strItems.map((item, idx) => `
+                <div id="row-str-${idx}" class="bg-sky-50/60 p-3.5 rounded-2xl border border-sky-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2.5 py-1 rounded-xl bg-sky-100 text-sky-700 font-mono text-xs font-extrabold">${item.code}</span>
+                        <code class="font-mono text-xs sm:text-sm font-bold text-ink">${item.expr}</code>
+                    </div>
+                    <div class="flex flex-col sm:items-end sm:w-72">
+                        <div class="flex items-center gap-2 w-full">
+                            <span class="text-xs font-extrabold text-sky-700 shrink-0">Kết quả:</span>
+                            <input type="text" id="input-str-${idx}" oninput="onPieceInput()" placeholder="Nhập xâu kết quả..."
+                                class="font-mono w-full py-1.5 px-3 rounded-xl bg-white border-2 border-sky-200 focus:border-sky-500 focus:outline-none text-xs sm:text-sm font-bold text-sky-700">
+                        </div>
+                        <div id="ans-hint-str-${idx}" class="hidden mt-1.5 font-mono text-xs font-extrabold"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            updateLivePiecesPreview();
+        }
+
+        function onPieceInput() {
+            updateLivePiecesPreview();
+            saveAllDrafts();
+        }
+
+        function updateLivePiecesPreview() {
+            const pack = CIPHER_PACKS[currentPackId];
+            const pieceMap = {};
+            pack.numItems.forEach((item, idx) => {
+                const ch = (document.getElementById(`input-char-${idx}`)?.value || '').trim().toUpperCase();
+                pieceMap[item.code] = ch || '?';
+            });
+            pack.strItems.forEach((item, idx) => {
+                const val = document.getElementById(`input-str-${idx}`)?.value || '';
+                pieceMap[item.code] = val !== '' ? `"${val}"` : '"?"';
+            });
+
+            const previewContainer = document.getElementById('live-pieces-preview');
+            previewContainer.innerHTML = pack.sequence.map(token => {
+                const val = pieceMap[token] || '?';
+                const isSolved = val !== '?' && val !== '"?"';
+                return `
+                    <span class="px-2.5 py-1 rounded-lg border ${
+                        isSolved ? 'bg-white border-mint-300 text-mint-700' : 'bg-white/70 border-peach-200 text-slate-400'
+                    }">
+                        <span class="text-[10px] text-slate-400 mr-1">${token}</span>${escapeHtml(val)}
+                    </span>
+                `;
+            }).join('<span class="text-slate-400">+</span>');
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        async function submitCipherWorksheet() {
+            const groupName = document.getElementById('shared-name').value.trim();
+            const groupClass = document.getElementById('shared-class').value.trim();
+            const groupMembers = document.getElementById('shared-group').value.trim();
+            const finalInput = document.getElementById('final-secret-message').value.trim();
+
+            if (!groupName || !groupClass || !groupMembers) {
+                setPybotSay('⚠️ Em hãy điền đầy đủ <strong>Tên HS</strong>, <strong>Lớp</strong> và <strong>Nhóm</strong> ở đầu trang trước khi nộp mật thư nhé!');
+                document.getElementById('shared-name').focus();
+                return;
+            }
+            if (!finalInput) {
+                setPybotSay('🔐 Em chưa nhập <strong>Thông điệp tìm được</strong> ở Phần 3 kìa!');
+                document.getElementById('final-secret-message').focus();
+                return;
+            }
+
+            const pack = CIPHER_PACKS[currentPackId];
+
+            let correctNumCount = 0;
+            pack.numItems.forEach((item, idx) => {
+                const row = document.getElementById(`row-num-${idx}`);
+                const numHint = document.getElementById(`ans-hint-num-${idx}`);
+                const charHint = document.getElementById(`ans-hint-char-${idx}`);
+                const numVal = parseFloat((document.getElementById(`input-num-${idx}`).value || '').trim());
+                const charVal = (document.getElementById(`input-char-${idx}`).value || '').trim().toUpperCase();
+
+                const isNumOk = !isNaN(numVal) && numVal === item.numAns;
+                const isCharOk = charVal === item.charAns;
+
+                numHint.classList.remove('hidden', 'text-mint-700', 'text-rose-600');
+                numHint.classList.add(isNumOk ? 'text-mint-700' : 'text-rose-600');
+                numHint.textContent = isNumOk ? `✓ ${item.numAns}` : `ĐA: ${item.numAns}`;
+
+                charHint.classList.remove('hidden', 'text-mint-700', 'text-rose-600');
+                charHint.classList.add(isCharOk ? 'text-mint-700' : 'text-rose-600');
+                charHint.textContent = isCharOk ? `✓ ${item.charAns}` : `ĐA: ${item.charAns}`;
+
+                row.classList.remove('bg-mint-50', 'bg-rose-50');
+                if (isCharOk && (isNaN(numVal) || isNumOk)) {
+                    correctNumCount++;
+                    row.classList.add('bg-mint-50');
+                } else {
+                    row.classList.add('bg-rose-50');
+                }
+            });
+            const s1 = Math.round((correctNumCount / pack.numItems.length) * 5 * 10) / 10;
+            const badgeP1 = document.getElementById('badge-p1');
+            badgeP1.classList.remove('hidden');
+            badgeP1.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-mint-100 text-mint-700';
+            badgeP1.textContent = `${s1}/5.0đ (${correctNumCount}/${pack.numItems.length} chữ cái đúng)`;
+
+            let correctStrCount = 0;
+            pack.strItems.forEach((item, idx) => {
+                const row = document.getElementById(`row-str-${idx}`);
+                const strHint = document.getElementById(`ans-hint-str-${idx}`);
+                const rawVal = document.getElementById(`input-str-${idx}`).value || '';
+                const cleanedVal = rawVal.replace(/^["']|["']$/g, '');
+                const isStrOk = cleanedVal.toUpperCase() === item.strAns.toUpperCase();
+
+                strHint.classList.remove('hidden', 'text-mint-700', 'text-rose-600');
+                strHint.classList.add(isStrOk ? 'text-mint-700' : 'text-rose-600');
+                strHint.textContent = isStrOk ? `✓ Đúng (${item.displayAns})` : `Đáp án đúng: ${item.displayAns}`;
+
+                row.classList.remove('border-mint-400', 'bg-mint-50', 'border-rose-300', 'bg-rose-50');
+                if (isStrOk) {
+                    correctStrCount++;
+                    row.classList.add('border-mint-400', 'bg-mint-50');
+                } else {
+                    row.classList.add('border-rose-300', 'bg-rose-50');
+                }
+            });
+            const s2 = Math.round((correctStrCount / pack.strItems.length) * 2 * 10) / 10;
+            const badgeP2 = document.getElementById('badge-p2');
+            badgeP2.classList.remove('hidden');
+            badgeP2.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-700';
+            badgeP2.textContent = `${s2}/2.0đ (${correctStrCount}/${pack.strItems.length} cụm xâu đúng)`;
+
+            const normUserFinal = finalInput.toUpperCase().replace(/\s+/g, ' ').trim();
+            const isFinalCorrect = normUserFinal === pack.secretMessage;
+            const s3 = isFinalCorrect ? 3.0 : 0.0;
+
+            const badgeP3 = document.getElementById('badge-p3');
+            badgeP3.classList.remove('hidden');
+            badgeP3.className = isFinalCorrect
+                ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-mint-100 text-mint-700'
+                : 'px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700';
+            badgeP3.textContent = isFinalCorrect ? '3.0/3.0đ • Giải mã chính xác!' : '0/3.0đ • Chưa trùng khớp';
+
+            const reviewFinal = document.getElementById('review-final');
+            reviewFinal.classList.remove('hidden');
+            const numExplainList = pack.numItems.map(it => `<span class="inline-block bg-white px-2 py-0.5 rounded border border-mint-200 font-mono text-xs mr-1.5 mb-1"><strong>${it.code}</strong> ${it.explain}</span>`).join('');
+            const strExplainList = pack.strItems.map(it => `<span class="inline-block bg-white px-2 py-0.5 rounded border border-sky-200 font-mono text-xs mr-1.5 mb-1"><strong>${it.code}</strong> ${it.displayAns}</span>`).join('');
+
+            reviewFinal.innerHTML = `
+                <div class="rounded-2xl bg-mint-50 border border-mint-200 p-4 text-xs sm:text-sm text-ink space-y-2">
+                    <p class="font-extrabold text-mint-700">🔓 Đáp án giải mã chuẩn của ${pack.label}:</p>
+                    <div>${numExplainList}</div>
+                    <div>${strExplainList}</div>
+                    <p class="pt-1 font-extrabold text-base text-peach-700">
+                        🏆 Thông điệp bí mật: <span class="font-mono bg-white px-2.5 py-1 rounded-xl border border-peach-300">${pack.secretMessage}</span>
+                    </p>
+                </div>
+            `;
+
+            const totalScore = Math.min(10, Math.round((s1 + s2 + s3) * 10) / 10);
+            const timeStr = formatElapsedTime();
+
+            const exprList = [];
+            pack.numItems.forEach((item, idx) => {
+                const nVal = (document.getElementById(`input-num-${idx}`).value || '').trim() || '_';
+                const cVal = (document.getElementById(`input-char-${idx}`).value || '').trim().toUpperCase() || '_';
+                exprList.push(`${item.code} ${nVal} ➔ ${cVal}`);
+            });
+            pack.strItems.forEach((item, idx) => {
+                const sVal = document.getElementById(`input-str-${idx}`).value || '';
+                exprList.push(`${item.code} "${sVal}"`);
+            });
+
+            document.getElementById('summary-group').textContent = `${groupName} — Lớp ${groupClass}${groupMembers ? ` • ${groupMembers}` : ''} (${pack.label})`;
+            document.getElementById('summary-score').textContent = totalScore.toFixed(1);
+            document.getElementById('summary-breakdown').textContent = `P1: ${s1}/5 • P2: ${s2}/2 • P3: ${s3}/3 • ⏱️ Giải trong ${timeStr}`;
+
+            let comment = totalScore === 10
+                ? `🎉 Xuất sắc tuyệt đối! Em đã phá khóa thành công mật thư "${pack.secretMessage}" trong thời gian ${timeStr}!`
+                : (totalScore >= 7
+                    ? `👏 Rất tốt! Em hãy đối chiếu lại các ô màu đỏ để hoàn thiện 100% nhé!`
+                    : `💪 Cố gắng lên nào! Em hãy kiểm tra lại thứ tự ưu tiên phép toán (**, //, %, +, *) ở Bảng nhắc nhanh phía trên nhé!`);
+            document.getElementById('summary-comment').textContent = comment;
+
+            const summarySec = document.getElementById('summary-section');
+            summarySec.classList.remove('hidden');
+            setPybotSay(`🏁 <strong>${groupName}</strong> đã nộp <strong>${pack.label}</strong>! Điểm đạt được: <strong>${totalScore.toFixed(1)}/10</strong> (Thời gian giải: ${timeStr}).`);
+
+            cipherLastData = {
+                timestamp: new Date().toLocaleString('vi-VN'),
+                tenNhom: groupName,
+                lop: groupClass,
+                thanhVien: groupMembers || 'Không ghi',
+                goiSo: pack.label,
+                thoiGianGiai: timeStr,
+                thongDiepGiai: normUserFinal,
+                dapAnChuan: pack.secretMessage,
+                bt1: exprList[0] || '', bt2: exprList[1] || '', bt3: exprList[2] || '', bt4: exprList[3] || '',
+                bt5: exprList[4] || '', bt6: exprList[5] || '', bt7: exprList[6] || '', bt8: exprList[7] || '',
+                bt9: exprList[8] || '', bt10: exprList[9] || '', bt11: exprList[10] || '',
+                diemP1: s1, diemP2: s2, diemP3: s3,
+                tongDiem: totalScore.toFixed(1)
+            };
+
+            const badge = document.getElementById('gsheet-send-badge');
+            badge.textContent = '⏳ Đang gửi kết quả Mật thư lên Google Sheets...';
+            try {
+                const url = getTab2GsheetUrl();
+                const queryUrl = `${url}${url.includes('?') ? '&' : '?'}data=${encodeURIComponent(JSON.stringify(cipherLastData))}`;
+                await fetch(queryUrl, { method: 'GET', mode: 'no-cors' });
+                badge.textContent = '✅ Đã gửi kết quả Mật thư về Google Sheets!';
+                badge.classList.add('text-mint-700');
+            } catch (err) {
+                badge.textContent = '⚠️ Lỗi mạng khi gửi Google Sheets';
+            }
+
+            summarySec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function resetCurrentPack() {
+            renderCurrentPack();
+            document.getElementById('final-secret-message').value = '';
+            document.getElementById('summary-section').classList.add('hidden');
+            remainingSeconds = TOTAL_COUNTDOWN_SECONDS;
+            updateTimerUI();
+            setPybotSay(`🔄 Đã làm mới <strong>Gói số ${currentPackId}</strong> và đặt lại đồng hồ 10 phút!`);
+        }
+
+        /* =========================================================================
+           6. TIỆN ÍCH CHUNG: CHẾ ĐỘ THIẾT BỊ, TRỢ LÝ PY, XUẤT ẢNH & PDF
+           ========================================================================= */
+        function setDeviceMode(mode) {
+            const viewport = document.getElementById('app-viewport');
+            viewport.classList.remove('mode-laptop', 'mode-tablet', 'mode-mobile-landscape');
+            document.querySelectorAll('.device-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-sky-600', 'shadow-sm');
+                btn.classList.add('text-slate-600');
+            });
+            if (mode === 'laptop') {
+                viewport.classList.add('mode-laptop');
+                document.getElementById('btn-mode-laptop').classList.add('bg-white', 'text-sky-600', 'shadow-sm');
+            } else if (mode === 'tablet') {
+                viewport.classList.add('mode-tablet');
+                document.getElementById('btn-mode-tablet').classList.add('bg-white', 'text-sky-600', 'shadow-sm');
+            } else {
+                viewport.classList.add('mode-mobile-landscape');
+                document.getElementById('btn-mode-mobile').classList.add('bg-white', 'text-sky-600', 'shadow-sm');
+            }
+        }
+
+        const pyTips = [
+            "📘 Tab 1: Diễn đạt bằng lời văn tự nhiên của em nhé, hệ thống chấm từ khóa rất linh hoạt!",
+            "🔐 Tab 2: Phép chia lấy phần nguyên <code>//</code> chỉ lấy phần nguyên (VD: <code>10 // 3 = 3</code>), phép <code>%</code> lấy số dư!",
+            "💡 Mẹo xâu Python: Xâu nhân với 0 (như <code>\"x\"*0</code>) cho kết quả là xâu rỗng!",
+            "⚡ Thứ tự ưu tiên toán tử Python: Ngoặc <code>()</code> ➔ <code>**</code> ➔ <code>* / // %</code> ➔ <code>+ -</code>."
+        ];
+        let pyTipIdx = 0;
+
+        function setPybotSay(html) {
+            document.getElementById('pybot-bubble').classList.remove('hidden');
+            document.getElementById('pybot-text').innerHTML = html;
+        }
+        function pybotNextTip() {
+            setPybotSay(pyTips[pyTipIdx]);
+            pyTipIdx = (pyTipIdx + 1) % pyTips.length;
+        }
+        function togglePybotBubble() {
+            document.getElementById('pybot-bubble').classList.toggle('hidden');
+        }
+        function toggleHint(id) {
+            document.getElementById(id).classList.toggle('hidden');
+        }
+        function toggleTeacherModal(show) {
+            const modal = document.getElementById('teacher-modal');
+            if (show) modal.classList.remove('hidden');
+            else modal.classList.add('hidden');
+        }
+        function saveTeacherUrls() {
+            localStorage.setItem(KEY_URL_TAB1, document.getElementById('gsheet-url-tab1').value.trim());
+            localStorage.setItem(KEY_URL_TAB2, document.getElementById('gsheet-url-tab2').value.trim());
+            toggleTeacherModal(false);
+            setPybotSay('✅ Đã cập nhật cấu hình Google Sheets cho cả 2 Tab!');
+        }
+
+        // Xuất Ảnh & PDF cho Tab 1
+        function downloadPht1Image() {
+            if (!pht1LastData) return;
+            const d = pht1LastData;
+            const canvas = document.createElement('canvas');
+            canvas.width = 1200;
+            canvas.height = 760;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFDF8';
+            ctx.fillRect(0, 0, 1200, 760);
+
+            ctx.fillStyle = '#0284C7';
+            ctx.font = '800 18px Nunito, Arial, sans-serif';
+            ctx.fillText('TIN HỌC 10 • PHIẾU HỌC TẬP SỐ 1 - BÀI 17: BIẾN VÀ LỆNH GÁN', 50, 56);
+            ctx.fillStyle = '#1E293B';
+            ctx.font = '700 20px Nunito, Arial, sans-serif';
+            ctx.fillText(`Học sinh: ${d.hoTen}  |  Lớp: ${d.lop}  |  Nhóm: ${d.stt}  |  Điểm tham khảo: ${d.diem}/10`, 50, 92);
+
+            const items = [
+                `Câu 1 (${d.diemC1}/2đ): ${d.cau1}`,
+                `Câu 2 (${d.diemC2}/3đ): ${d.cau2.replace(/\n/g, ' ; ')}`,
+                `Câu 3 (${d.diemC3}/2.5đ): ${d.cau3}`,
+                `Câu 4 (${d.diemC4}/2.5đ): ${d.cau4}`
+            ];
+            let y = 150;
+            ctx.font = '600 17px Nunito, Arial, sans-serif';
+            items.forEach(txt => {
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(50, y - 28, 1100, 120);
+                ctx.strokeStyle = '#BAE6FD';
+                ctx.strokeRect(50, y - 28, 1100, 120);
+                ctx.fillStyle = '#1E293B';
+                ctx.fillText(txt.slice(0, 115), 70, y + 10);
+                if (txt.length > 115) ctx.fillText(txt.slice(115, 230), 70, y + 40);
+                y += 142;
+            });
+
+            canvas.toBlob(blob => {
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `PHT1_${d.lop}_${d.hoTen}.png`.replace(/\s+/g, '_');
+                a.click();
+            });
+        }
+
+        function downloadPht1Pdf() {
+            if (!pht1LastData) return;
+            const d = pht1LastData;
+            const w = window.open('', '_blank', 'width=860,height=720');
+            if (!w) return;
+            w.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>PHT 1 - ${d.hoTen}</title>
+            <style>body{font-family:Arial,sans-serif;padding:24px;color:#1E293B}.card{border:1px solid #CBD5E1;border-radius:10px;padding:12px;margin-bottom:10px}</style></head>
+            <body><h2>PHIẾU HỌC TẬP SỐ 1 - BÀI 17: BIẾN VÀ LỆNH GÁN</h2>
+            <p><strong>Học sinh:</strong> ${d.hoTen} | <strong>Lớp:</strong> ${d.lop} | <strong>Nhóm:</strong> ${d.stt} | <strong>Điểm tham khảo:</strong> ${d.diem}/10</p>
+            <div class="card"><strong>Câu 1 (${d.diemC1}/2đ):</strong><br>${d.cau1}</div>
+            <div class="card"><strong>Câu 2 (${d.diemC2}/3đ):</strong><br><pre style="font-family:inherit;margin:4px 0">${d.cau2}</pre></div>
+            <div class="card"><strong>Câu 3 (${d.diemC3}/2.5đ):</strong><br>${d.cau3}</div>
+            <div class="card"><strong>Câu 4 (${d.diemC4}/2.5đ):</strong><br>${d.cau4}</div>
+            <script>window.onload=function(){window.print();};<\/script></body></html>`);
+            w.document.close();
+        }
+
+        // Xuất Ảnh & PDF cho Tab 2
+        function downloadCipherImage() {
+            if (!cipherLastData) return;
+            const d = cipherLastData;
+            const canvas = document.createElement('canvas');
+            canvas.width = 1200;
+            canvas.height = 680;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFDF8';
+            ctx.fillRect(0, 0, 1200, 680);
+
+            ctx.fillStyle = '#EA580C';
+            ctx.font = '800 18px Nunito, Arial, sans-serif';
+            ctx.fillText(`TIN HỌC 10 • TRÒ CHƠI GIẢI MÃ MẬT THƯ — ${d.goiSo.toUpperCase()}`, 50, 60);
+            ctx.fillStyle = '#1E293B';
+            ctx.font = '700 20px Nunito, Arial, sans-serif';
+            ctx.fillText(`Tên HS: ${d.tenNhom}  |  Lớp: ${d.lop}  |  Nhóm: ${d.thanhVien}  |  Điểm: ${d.tongDiem}/10`, 50, 98);
+            ctx.fillText(`Thông điệp giải được: ${d.thongDiepGiai}   (Đáp án chuẩn: ${d.dapAnChuan})`, 50, 145);
+            ctx.fillText(`Thời gian giải: ${d.thoiGianGiai}   •   Nộp lúc: ${d.timestamp}`, 50, 185);
+
+            canvas.toBlob(blob => {
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `MatThu_${d.goiSo}_${d.lop}_${d.tenNhom}.png`.replace(/\s+/g, '_');
+                a.click();
+            });
+        }
+
+        function downloadCipherPdf() {
+            if (!cipherLastData) return;
+            const d = cipherLastData;
+            const w = window.open('', '_blank', 'width=860,height=680');
+            if (!w) return;
+            w.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Mật Thư - ${d.goiSo}</title>
+            <style>body{font-family:Arial,sans-serif;padding:24px;color:#1E293B}.box{border:2px solid #FDBA74;border-radius:12px;padding:18px}</style></head>
+            <body><div class="box"><h2>TRÒ CHƠI GIẢI MÃ MẬT THƯ — ${d.goiSo.toUpperCase()}</h2>
+            <p><strong>Tên HS:</strong> ${d.tenNhom} | <strong>Lớp:</strong> ${d.lop} | <strong>Nhóm:</strong> ${d.thanhVien}</p>
+            <p><strong>Thông điệp giải được:</strong> ${d.thongDiepGiai} (Đáp án chuẩn: ${d.dapAnChuan})</p>
+            <p><strong>Thời gian giải:</strong> ${d.thoiGianGiai} | <strong>Tổng điểm:</strong> ${d.tongDiem}/10</p></div>
+            <script>window.onload=function(){window.print();};<\/script></body></html>`);
+            w.document.close();
+        }
+    </script>
+</body>
+</html>
